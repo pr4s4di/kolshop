@@ -13,6 +13,7 @@ import {
   saveConfirmedOrder,
   type ConfirmedOrder,
 } from "@/lib/order";
+import { createCustomerOrder } from "@/lib/db/transactions";
 import { ArrowLeftIcon, BankIcon, CardIcon, WalletIcon } from "@/components/icons";
 import { Button, Card, cn } from "@/components/ui";
 
@@ -60,15 +61,42 @@ export default function PaymentPage() {
 
     // Simulated payment gateway — replace with a real provider to go live.
     window.setTimeout(() => {
+      const orderNumber = generateOrderNumber();
       const confirmed: ConfirmedOrder = {
         ...draft,
-        orderNumber: generateOrderNumber(),
+        orderNumber,
         paidAt: new Date().toISOString(),
       };
       saveConfirmedOrder(confirmed);
+
+      // Create transaction in database for order tracking
+      const paymentMethodMap: Record<string, "cash" | "card" | "qris"> = {
+        card: "card",
+        ewallet: "qris",
+        bank: "cash",
+      };
+      const transactionLines = draft.items.map((item) => ({
+        productId: item.productId,
+        name: item.name,
+        variantId: item.variantId,
+        variantLabel: item.variantLabel,
+        variantPrice: 0,
+        qty: item.qty,
+        unitPrice: item.price,
+        addOns: [],
+        note: item.note,
+      }));
+      const fulfillment = draft.delivery.method === "pickup" ? "pickup" : "delivery";
+      createCustomerOrder({
+        items: transactionLines,
+        paymentMethod: paymentMethodMap[method] ?? "card",
+        customerOrderNumber: orderNumber,
+        fulfillment,
+      });
+
       clearDraft();
       clear();
-      router.push(`/success?order=${confirmed.orderNumber}`);
+      router.push(`/success?order=${orderNumber}`);
     }, 1600);
   };
 

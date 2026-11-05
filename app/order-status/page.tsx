@@ -3,8 +3,9 @@
 import { FormEvent, useEffect, useState } from "react";
 import { Button, Input, cn } from "@/components/ui";
 import { useLocale } from "@/lib/i18n";
+import { findTransactionByNumber } from "@/lib/db/transactions";
+import type { TransactionStatus } from "@/lib/db/types";
 import { CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
-
 const STEPS = [
   {
     id: "accepted",
@@ -41,6 +42,19 @@ function formatTimestamp(iso: string, locale: string) {
   }).format(new Date(iso));
 }
 
+function getStepStatus(status: TransactionStatus, statusHistory: { to: TransactionStatus; at: string }[]) {
+  const statusOrder: TransactionStatus[] = ["paid", "preparing", "ready", "completed"];
+  const currentIndex = statusOrder.indexOf(status);
+  const isCancelled = status === "cancelled";
+
+  return {
+    isCancelled,
+    accepted: { done: currentIndex >= 0, at: statusHistory.find((h) => h.to === "paid")?.at },
+    processed: { done: currentIndex >= 1, at: statusHistory.find((h) => h.to === "preparing")?.at },
+    ready: { done: currentIndex >= 2, at: statusHistory.find((h) => h.to === "ready")?.at ?? statusHistory.find((h) => h.to === "completed")?.at },
+  };
+}
+
 export default function OrderStatusPage() {
   const { locale, dict } = useLocale();
   const [orderNumber, setOrderNumber] = useState("");
@@ -48,16 +62,27 @@ export default function OrderStatusPage() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [revealed, setRevealed] = useState(0);
   const [acceptedAt, setAcceptedAt] = useState("");
+  const [transaction, setTransaction] = useState<{ status: TransactionStatus; statusHistory: { to: TransactionStatus; at: string }[] } | null>(null);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (phase !== "loading") return;
     const t = window.setTimeout(() => {
-      setAcceptedAt(new Date().toISOString());
+      const tx = findTransactionByNumber(orderNumber);
+      if (!tx) {
+        setNotFound(true);
+        setError(dict.orderStatus.errNotFound);
+        setPhase("idle");
+        return;
+      }
+      setNotFound(false);
+      setTransaction({ status: tx.status, statusHistory: tx.statusHistory });
+      setAcceptedAt(tx.statusHistory[0]?.at ?? new Date().toISOString());
       setRevealed(1);
       setPhase("done");
     }, SEARCH_MS);
     return () => window.clearTimeout(t);
-  }, [phase]);
+  }, [phase, orderNumber]);
 
   useEffect(() => {
     if (phase !== "done") return;
@@ -74,6 +99,8 @@ export default function OrderStatusPage() {
       return;
     }
     setError("");
+    setNotFound(false);
+    setTransaction(null);
     setPhase("loading");
     setRevealed(0);
     setOrderNumber(value);
@@ -84,6 +111,9 @@ export default function OrderStatusPage() {
     setRevealed(0);
     setOrderNumber("");
     setError("");
+    setNotFound(false);
+    setTransaction(null);
+    setAcceptedAt("");
   };
 
   return (
@@ -135,7 +165,7 @@ export default function OrderStatusPage() {
               </div>
             )}
 
-            {phase === "done" && (
+            {phase === "done" && transaction && (
               <>
                 <div className="inline-flex flex-col items-center gap-1 rounded-full border border-espresso-200 bg-cream-50 px-6 py-3">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -157,44 +187,61 @@ export default function OrderStatusPage() {
                     aria-live="polite"
                     aria-label={dict.orderStatus.timelineAria}
                   >
-                    {STEPS.map(({ id, titleKey, bodyKey, Icon }, i) => {
-                      const isShown = i < revealed;
-                      return (
-                        <li key={id} className="relative flex gap-4">
-                          <span
-                            className={cn(
-                              "grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors duration-300",
-                              isShown
-                                ? "border-espresso-500 bg-espresso-500 text-white"
-                                : "border-espresso-200 bg-white text-espresso-300",
-                            )}
-                          >
-                            <Icon className="h-5 w-5" />
-                          </span>
-                          <div className="pt-1.5">
-                            <p
+                    {(() => {
+                      const stepStatus = getStepStatus(transaction.status, transaction.statusHistory);
+                      type StepKey = "stepAcceptedTitle" | "stepAcceptedBody" | "stepProcessedTitle" | "stepProcessedBody" | "stepReadyTitle" | "stepReadyBody";
+                      const stepData = [
+                        { id: "accepted", titleKey: "stepAcceptedTitle", bodyKey: "stepAcceptedBody", Icon: CheckIcon, done: stepStatus.accepted.done, at: stepStatus.accepted.at },
+                        { id: "processed", titleKey: "stepProcessedTitle", bodyKey: "stepProcessedBody", Icon: ClockIcon, done: stepStatus.processed.done, at: stepStatus.processed.at },
+                        { id: "ready", titleKey: "stepReadyTitle", bodyKey: "stepReadyBody", Icon: StoreIcon, done: stepStatus.ready.done, at: stepStatus.ready.at },
+                      ] as const;
+                      return stepData.map(({ id, titleKey, bodyKey, Icon, done, at }, i) => {
+                        const isShown = i < revealed;
+                        return (
+                          <li key={id} className="relative flex gap-4">
+                            <span
                               className={cn(
-                                "font-semibold transition-colors duration-300",
-                                isShown ? "text-espresso-900" : "text-muted-foreground",
+                                "grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors duration-300",
+                                isShown && done
+                                  ? "border-espresso-500 bg-espresso-500 text-white"
+                                  : isShown && !done
+                                  ? "border-caramel-500 bg-caramel-500 text-white animate-pulse"
+                                  : "border-espresso-200 bg-white text-espresso-300",
                               )}
                             >
-                              {dict.orderStatus[titleKey]}
-                            </p>
-                            <p className="text-sm text-muted-foreground">{dict.orderStatus[bodyKey]}</p>
-                            {id === "accepted" && isShown && (
-                              <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1 text-xs font-medium text-espresso-700">
-                                <ClockIcon className="h-3.5 w-3.5" />
-                                {formatTimestamp(acceptedAt, locale)}
+                              <Icon className="h-5 w-5" />
+                            </span>
+                            <div className="pt-1.5">
+                              <p
+                                className={cn(
+                                  "font-semibold transition-colors duration-300",
+                                  isShown && done ? "text-espresso-900" : isShown && !done ? "text-caramel-700" : "text-muted-foreground",
+                                )}
+                              >
+                                {dict.orderStatus[titleKey]}
                               </p>
-                            )}
-                          </div>
-                        </li>
-                      );
-                    })}
+                              <p className="text-sm text-muted-foreground">{dict.orderStatus[bodyKey]}</p>
+                              {done && at && (
+                                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1 text-xs font-medium text-espresso-700">
+                                  <ClockIcon className="h-3.5 w-3.5" />
+                                  {formatTimestamp(at, locale)}
+                                </p>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      });
+                    })()}
                   </ol>
                 </div>
 
-                {revealed === STEPS.length && (
+                {transaction.status === "cancelled" && (
+                  <div className="mt-10 rounded-2xl bg-error/10 px-5 py-4 text-sm font-medium text-error">
+                    {locale === "id" ? "Pesanan ini telah dibatalkan." : "This order has been cancelled."}
+                  </div>
+                )}
+
+                {revealed === STEPS.length && transaction.status !== "cancelled" && (
                   <div className="mt-10 rounded-2xl bg-success/10 px-5 py-4 text-sm font-medium text-success">
                     {dict.orderStatus.readyNotice}
                   </div>

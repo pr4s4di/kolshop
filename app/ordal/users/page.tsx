@@ -328,7 +328,7 @@ function UserModal({
         <Field label="Role" htmlFor="user-role">
           <select
             id="user-role"
-            className="input cursor-pointer"
+            className="select cursor-pointer"
             value={form.role}
             onChange={(e) => setForm({ ...form, role: e.target.value as "master" | "staff" })}
           >

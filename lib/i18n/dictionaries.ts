@@ -122,10 +122,11 @@ export type Dictionary = {
     loadingTitle: string;
     loadingBody: string;
     errOrderNumber: string;
+    errNotFound: string;
     timelineAria: string;
     readyNotice: string;
     checkAnother: string;
-  };
+  },
   mapPicker: {
     pointSelected: string;
     pinPrompt: string;
@@ -266,6 +267,7 @@ const en: Dictionary = {
     loadingTitle: "Looking up order {number}",
     loadingBody: "This usually takes a moment…",
     errOrderNumber: "Enter your order number.",
+    errNotFound: "Order not found. Please check your order number and try again.",
     timelineAria: "Order status timeline",
     readyNotice: "Your order is ready to be picked up. See you at the store!",
     checkAnother: "Check another order",
@@ -411,6 +413,7 @@ const id: Dictionary = {
     loadingTitle: "Mencari pesanan {number}",
     loadingBody: "Ini biasanya membutuhkan waktu sebentar…",
     errOrderNumber: "Masukkan nomor pesanan.",
+    errNotFound: "Pesanan tidak ditemukan. Silakan periksa nomor pesanan dan coba lagi.",
     timelineAria: "Linimasa status pesanan",
     readyNotice: "Pesananmu siap diambil. Sampai jumpa di toko!",
     checkAnother: "Cek pesanan lain",

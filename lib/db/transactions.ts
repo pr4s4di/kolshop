@@ -116,6 +116,10 @@ export function listTransactions(filter?: { status?: TransactionStatus }): Trans
   return [...txs];
 }
 
+export function findTransactionByNumber(number: string): Transaction | undefined {
+  return transactionsStore.getSnapshot().find((t) => t.number === number);
+}
+
 function localYmd(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -187,6 +191,67 @@ export function createOrder(input: {
     targetType: "transaction",
     targetId: transaction.id,
     detail: `Created order ${transaction.number} (${transaction.items.length} line(s), total ${formatIDR(transaction.total)}, ${fulfillment}`,
+  });
+  return { ok: true, value: transaction };
+}
+export function createCustomerOrder(input: {
+  items: TransactionLine[];
+  paymentMethod: PaymentMethod;
+  customerOrderNumber: string;
+  fulfillment?: Fulfillment;
+}): Result<Transaction> {
+  if (input.items.length === 0) return { ok: false, error: "order must have at least one item" };
+  for (const line of input.items) {
+    if (!Number.isInteger(line.qty) || line.qty < 1) {
+      return { ok: false, error: "quantity must be a positive integer" };
+    }
+    if (line.unitPrice < 0) return { ok: false, error: "unit price cannot be negative" };
+  }
+  const subtotal = input.items.reduce((sum, line) => {
+    const addOnSum = line.addOns.reduce((s, a) => s + a.price, 0);
+    return sum + (line.unitPrice + (line.variantPrice ?? 0) + addOnSum) * line.qty;
+  }, 0);
+  const settings = getSettings();
+  const rate = settings.taxRatePercent;
+  let taxAmount = 0;
+  let total = subtotal;
+  if (rate > 0) {
+    if (settings.priceIncludesTax) {
+      taxAmount = Math.floor(subtotal - subtotal / (1 + rate / 100));
+    } else {
+      taxAmount = Math.round(subtotal * (rate / 100));
+      total = subtotal + taxAmount;
+    }
+  }
+  const fulfillment = input.fulfillment ?? "pickup";
+  const now = new Date().toISOString();
+  const transaction: Transaction = {
+    id: crypto.randomUUID(),
+    number: input.customerOrderNumber,
+    createdAt: now,
+    cashierId: "customer",
+    cashierName: "Online Customer",
+    items: input.items,
+    subtotal,
+    total,
+    fulfillment,
+    taxRatePercent: rate,
+    priceIncludesTax: settings.priceIncludesTax,
+    taxAmount,
+    paymentMethod: input.paymentMethod,
+    status: "paid",
+    statusHistory: [
+      { from: null, to: "paid", at: now, byUserId: "customer", byName: "Online Customer" },
+    ],
+  };
+  transactionsStore.write([...transactionsStore.getSnapshot(), transaction]);
+  logAction({
+    actorId: "customer",
+    actorName: "Online Customer",
+    action: "transaction.create",
+    targetType: "transaction",
+    targetId: transaction.id,
+    detail: `Created customer order ${transaction.number} (${transaction.items.length} line(s), total ${formatIDR(transaction.total)}, ${fulfillment}`,
   });
   return { ok: true, value: transaction };
 }

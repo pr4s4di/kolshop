@@ -55,7 +55,7 @@ export default function TransactionsPage() {
         <Field label="Filter by status" htmlFor="transactions-filter">
           <select
             id="transactions-filter"
-            className="input w-48 cursor-pointer"
+            className="select w-48 cursor-pointer"
             value={filter}
             onChange={(e) => setFilter(e.target.value as "all" | TransactionStatus)}
           >

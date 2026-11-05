@@ -47,6 +47,7 @@ export function LocaleProvider({
   const setLocale = useCallback((next: Locale) => {
     setCurrentLocale(next);
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${LOCALE_MAX_AGE}`;
+    window.location.reload();
   }, []);
 
   const dict = getDictionary(currentLocale);

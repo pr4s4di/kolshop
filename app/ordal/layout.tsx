@@ -24,6 +24,7 @@ type NavItem = { href: string; label: string; icon: ReactNode; cap?: CapabilityI
 
 const NAV: NavItem[] = [
   { href: "/ordal", label: "Dashboard", icon: <StoreIcon className="h-5 w-5" /> },
+  { href: "/ordal/orders", label: "Active Orders", icon: <ListIcon className="h-5 w-5" />, cap: "orders.view" },
   { href: "/ordal/pos", label: "POS", icon: <CupIcon className="h-5 w-5" />, cap: "pos.create" },
   { href: "/ordal/products", label: "Products", icon: <BeanIcon className="h-5 w-5" />, cap: "products.manage" },
   { href: "/ordal/users", label: "Users", icon: <UsersIcon className="h-5 w-5" />, cap: "users.manage" },

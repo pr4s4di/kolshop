@@ -309,7 +309,7 @@ function ProductModal({
           <Field label="Category" htmlFor="product-category">
             <select
               id="product-category"
-              className="input cursor-pointer"
+              className="select cursor-pointer"
               value={form.categoryId}
               onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
             >

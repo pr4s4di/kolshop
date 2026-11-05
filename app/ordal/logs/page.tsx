@@ -24,7 +24,7 @@ export default function LogsPage() {
         <Field label="Filter by action" htmlFor="logs-action-filter">
           <select
             id="logs-action-filter"
-            className="input w-56 cursor-pointer"
+            className="select w-56 cursor-pointer"
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
           >
