@@ -20,6 +20,31 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Demo & Security
+
+KolShop is a **demo** e-commerce app. Payment is simulated entirely in the
+browser: no real money is charged and no order is persisted or sent
+server-side (there is no backend). All cart/order data is held in `localStorage`
+on the user's own device.
+
+Security hardening included in this repo:
+
+- `proxy.ts` applies a per-request **Content-Security-Policy (CSP)** with a
+  nonce (script-src uses `'nonce-…' 'strict-dynamic'`), plus
+  `frame-ancestors 'none'` to prevent clickjacking. All routes are dynamically
+  rendered so the nonce is valid on every page.
+- `next.config.ts` sets `X-Frame-Options`, `X-Content-Type-Options`,
+  `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`,
+  and disables the `x-powered-by` header.
+- Order numbers are generated with `crypto.getRandomValues` (not `Math.random`).
+- `localStorage` payloads are shape-validated on load, and the confirmed order
+  (which contains customer PII) is cleared after 7 days.
+- An `ErrorBoundary` renders a friendly fallback instead of a white screen if a
+  page crashes.
+
+> ⚠️ This is not production-ready: do not reuse the client-side payment flow,
+> or real-world order validation, for a live store.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

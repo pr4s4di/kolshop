@@ -1,4 +1,4 @@
-import type { CartLine } from "@/components/cart-provider";
+import { isValidCartLine, type CartLine } from "@/components/cart-provider";
 import { createLocalStore } from "@/lib/local-store";
 
 export type DeliveryInfo =
@@ -27,9 +27,57 @@ export type ConfirmedOrder = OrderDraft & {
 const DRAFT_KEY = "kolshop.order.draft";
 const CONFIRMED_KEY = "kolshop.order.confirmed";
 
+function isNonEmptyString(v: unknown): v is string {
+  return typeof v === "string" && v.trim().length > 0;
+}
+
+function isValidMapPoint(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const p = v as Record<string, unknown>;
+  return (
+    typeof p.lat === "number" &&
+    Number.isFinite(p.lat) &&
+    typeof p.lng === "number" &&
+    Number.isFinite(p.lng)
+  );
+}
+
+function isValidDelivery(v: unknown): boolean {
+  if (typeof v !== "object" || v === null) return false;
+  const d = v as Record<string, unknown>;
+  if (d.method === "pickup") {
+    return typeof d.hour === "string" && d.hour.length > 0;
+  }
+  if (d.method === "deliver") {
+    return (
+      isNonEmptyString(d.recipient) &&
+      isNonEmptyString(d.phone) &&
+      isNonEmptyString(d.email) &&
+      isNonEmptyString(d.address) &&
+      isValidMapPoint(d.mapPoint)
+    );
+  }
+  return false;
+}
+
+function isValidDraft(v: unknown): v is OrderDraft {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    Array.isArray(o.items) &&
+    o.items.every(isValidCartLine) &&
+    typeof o.subtotal === "number" &&
+    Number.isFinite(o.subtotal) &&
+    isValidDelivery(o.delivery) &&
+    typeof o.createdAt === "string"
+  );
+}
+
 function parseDraft(raw: string | null): OrderDraft | null {
+  if (!raw) return null;
   try {
-    return raw ? (JSON.parse(raw) as OrderDraft) : null;
+    const parsed: unknown = JSON.parse(raw);
+    return isValidDraft(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -53,9 +101,22 @@ export function clearDraft() {
   draftStore.write(null);
 }
 
+function isValidConfirmed(v: unknown): v is ConfirmedOrder {
+  if (!isValidDraft(v)) return false;
+  const o = v as Record<string, unknown>;
+  return (
+    typeof o.orderNumber === "string" &&
+    o.orderNumber.length > 0 &&
+    typeof o.paidAt === "string" &&
+    o.paidAt.length > 0
+  );
+}
+
 function parseConfirmed(raw: string | null): ConfirmedOrder | null {
+  if (!raw) return null;
   try {
-    return raw ? (JSON.parse(raw) as ConfirmedOrder) : null;
+    const parsed: unknown = JSON.parse(raw);
+    return isValidConfirmed(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -74,14 +135,14 @@ export function saveConfirmedOrder(order: ConfirmedOrder) {
 export function loadConfirmedOrder(): ConfirmedOrder | null {
   return confirmedStore.getSnapshot();
 }
-
 export function generateOrderNumber(): string {
-  const stamp = Date.now().toString(36).toUpperCase().slice(-6);
-  const rand = Math.floor(Math.random() * 1296)
-    .toString(36)
-    .toUpperCase()
-    .padStart(2, "0");
-  return `KS-${stamp}${rand}`;
+  // 6 random bytes -> base36 (crypto-safe; Math.random is not).
+  // 6 bytes < 2^48 < Number.MAX_SAFE_INTEGER, so Number math stays exact.
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  let n = 0;
+  for (const b of bytes) n = n * 256 + b;
+  return `KS-${n.toString(36).toUpperCase().padStart(8, "0")}`;
 }
 
 export const PICKUP_HOURS = Array.from({ length: 13 }, (_, i) => 9 + i);

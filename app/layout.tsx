@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Fraunces, Nunito_Sans } from "next/font/google";
 import { CartProvider } from "@/components/cart-provider";
 import { CartFab } from "@/components/cart-fab";
 import { SiteHeader } from "@/components/site-header";
+import { ErrorBoundary } from "@/components/error-boundary";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -24,7 +26,10 @@ export const metadata: Metadata = {
   description: "Order coffee, espresso, and more for pickup or delivery.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Force dynamic rendering so the per-request CSP nonce (set in proxy.ts)
+  // is applied to this page's inline scripts. See Next 16 CSP guide.
+  await connection();
   return (
     <html
       lang="en"
@@ -32,11 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fraunces.variable} ${nunitoSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <CartProvider>
-          <SiteHeader />
-          {children}
-          <CartFab />
-        </CartProvider>
+        <ErrorBoundary>
+          <CartProvider>
+            <SiteHeader />
+            {children}
+            <CartFab />
+          </CartProvider>
+        </ErrorBoundary>
       </body>
     </html>
   );

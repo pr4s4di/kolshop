@@ -22,7 +22,6 @@ export type CartLine = {
   price: number;
   qty: number;
 };
-
 type CartContextValue = {
   lines: CartLine[];
   count: number;
@@ -35,10 +34,29 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
+export function isValidCartLine(v: unknown): v is CartLine {
+  if (typeof v !== "object" || v === null) return false;
+  const l = v as Record<string, unknown>;
+  return (
+    typeof l.key === "string" &&
+    typeof l.productId === "string" &&
+    typeof l.name === "string" &&
+    typeof l.price === "number" &&
+    Number.isFinite(l.price) &&
+    typeof l.qty === "number" &&
+    Number.isFinite(l.qty) &&
+    l.qty > 0 &&
+    (l.variantId === undefined || typeof l.variantId === "string") &&
+    (l.variantLabel === undefined || typeof l.variantLabel === "string")
+  );
+}
+
 function parseCart(raw: string | null): CartLine[] {
+  if (!raw) return [];
   try {
-    const parsed = JSON.parse(raw ?? "[]");
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidCartLine);
   } catch {
     return [];
   }
