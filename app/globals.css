@@ -1,26 +1,145 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ------------------------------------------------------------------ */
+/* KolShop design tokens — warm espresso & cream                        */
+/* ------------------------------------------------------------------ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+
+  /* Cream neutral surfaces */
+  --color-cream-50: #fbf6ef;
+  --color-cream-100: #f6eee2;
+  --color-cream-200: #ede0cf;
+  --color-cream-300: #e2d1ba;
+
+  /* Espresso browns — primary brand scale */
+  --color-espresso-200: #d9c4ae;
+  --color-espresso-300: #b08d6f;
+  --color-espresso-400: #96704e;
+  --color-espresso-500: #7c4a21;
+  --color-espresso-600: #6e4420;
+  --color-espresso-700: #5d3a1a;
+  --color-espresso-800: #4a2e15;
+  --color-espresso-900: #2a1a12;
+
+  /* Caramel accents */
+  --color-caramel-400: #c0935f;
+  --color-caramel-500: #a0612b;
+  --color-caramel-600: #8a5222;
+  --color-caramel-700: #74431c;
+
+  /* Semantic aliases */
+  --color-background: var(--color-cream-50);
+  --color-foreground: var(--color-espresso-900);
+  --color-card: #ffffff;
+  --color-card-foreground: var(--color-espresso-900);
+  --color-muted: var(--color-cream-200);
+  --color-muted-foreground: #7a5c44;
+  --color-border: #e9dccb;
+  --color-ring: var(--color-espresso-500);
+  --color-primary: var(--color-espresso-500);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--color-cream-100);
+  --color-secondary-foreground: var(--color-espresso-800);
+  --color-accent: var(--color-caramel-500);
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #b3261e;
+  --color-destructive-foreground: #ffffff;
+  --color-success: #2f6b47;
+  --color-success-foreground: #ffffff;
+
+  --radius-round: 9999px;
+  --shadow-cozy: 0 1px 2px rgb(60 30 10 / 0.05), 0 10px 30px -8px rgb(60 30 10 / 0.14);
+  --shadow-cozy-lg: 0 2px 4px rgb(60 30 10 / 0.06), 0 24px 48px -12px rgb(60 30 10 / 0.2);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Warm focus ring everywhere */
+  :focus-visible {
+    outline: 2px solid var(--color-espresso-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-caramel-400);
+    color: var(--color-espresso-900);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-espresso-500 text-white shadow-sm hover:bg-espresso-600 active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply border border-espresso-300 bg-white text-espresso-800 hover:border-espresso-500 hover:bg-cream-50 active:scale-[0.98];
+  }
+  .btn-soft {
+    @apply bg-espresso-900 text-cream-50 hover:bg-espresso-800 active:scale-[0.98];
+  }
+  .btn-lg {
+    @apply min-h-12 px-7 py-3.5 text-sm;
+  }
+  .btn-md {
+    @apply min-h-11 px-5 py-2.5 text-sm;
+  }
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+
+  .card {
+    @apply rounded-3xl border border-border bg-card shadow-[var(--shadow-cozy)];
+  }
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-cozy-lg)];
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-espresso-900;
+  }
+  .field-hint {
+    @apply mt-1 text-xs text-muted-foreground;
+  }
+  .field-error {
+    @apply mt-1.5 flex items-center gap-1.5 text-xs font-medium text-destructive;
+  }
+  .input {
+    @apply w-full rounded-2xl border border-espresso-200 bg-white px-4 py-3 text-sm text-espresso-900 shadow-[0_1px_2px_rgb(60_30_10/0.04)] transition outline-none placeholder:text-espresso-300 focus:border-espresso-500 focus:ring-4 focus:ring-espresso-500/15;
+  }
+  .input-error {
+    @apply border-destructive/70 focus:border-destructive focus:ring-destructive/15;
+  }
+
+  .chip {
+    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200 select-none active:scale-[0.97];
+  }
+  .chip-idle {
+    @apply border-espresso-200 bg-white text-espresso-800 hover:border-espresso-400 hover:bg-cream-50;
+  }
+  .chip-active {
+    @apply border-espresso-900 bg-espresso-900 text-cream-50 shadow-sm;
+  }
+
+  .badge {
+    @apply grid h-5 min-w-5 place-items-center rounded-full bg-caramel-500 px-1 text-xs font-bold text-white;
+  }
+
+  .section-kicker {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-caramel-600;
+  }
 }
