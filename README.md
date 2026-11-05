@@ -45,6 +45,21 @@ Security hardening included in this repo:
 > ⚠️ This is not production-ready: do not reuse the client-side payment flow,
 > or real-world order validation, for a live store.
 
+## Testing
+
+End-to-end tests run with [Playwright](https://playwright.dev) against the
+dev server (port 3000; if one is already running, tests reuse it — Next 16
+only allows a single dev server per repo):
+
+```bash
+npm run test:e2e              # run the suite (Chromium, WebKit)
+npm run test:e2e:install      # (re)install the Playwright browsers
+```
+
+To run a single test or browser: `npx playwright test e2e/smoke.spec.ts
+--project=chromium`. Firefox is configured but off by default — Playwright's
+Firefox Nightly currently fails to launch on macOS 26+.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

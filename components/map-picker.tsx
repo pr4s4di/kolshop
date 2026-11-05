@@ -4,6 +4,7 @@ import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPinIcon } from "@/components/icons";
+import { useLocale, interpolate } from "@/lib/i18n";
 
 export type MapPoint = { lat: number; lng: number };
 
@@ -32,6 +33,7 @@ export function MapPicker({
   point: MapPoint | null;
   onChange: (p: MapPoint) => void;
 }) {
+  const { dict } = useLocale();
   return (
     <div className="overflow-hidden rounded-2xl border border-espresso-200 shadow-[0_1px_2px_rgb(60_30_10/0.04)]">
       <MapContainer
@@ -51,10 +53,13 @@ export function MapPicker({
         <MapPinIcon className="h-4 w-4 shrink-0 text-caramel-600" />
         {point ? (
           <span>
-            Point selected: {point.lat.toFixed(5)}, {point.lng.toFixed(5)} — click the map to move it
+            {interpolate(dict.mapPicker.pointSelected, {
+              lat: point.lat.toFixed(5),
+              lng: point.lng.toFixed(5),
+            })}
           </span>
         ) : (
-          <span>Click on the map to pin your delivery point.</span>
+          <span>{dict.mapPicker.pinPrompt}</span>
         )}
       </div>
     </div>

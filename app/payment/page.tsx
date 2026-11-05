@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { formatIDR } from "@/lib/format";
+import { useLocale, interpolate } from "@/lib/i18n";
 import {
   clearDraft,
   draftStore,
@@ -16,14 +17,15 @@ import { ArrowLeftIcon, BankIcon, CardIcon, WalletIcon } from "@/components/icon
 import { Button, Card, cn } from "@/components/ui";
 
 const METHODS = [
-  { id: "card", label: "Credit / Debit Card", icon: <CardIcon className="h-5.5 w-5.5" /> },
-  { id: "ewallet", label: "E-Wallet (QRIS)", icon: <WalletIcon className="h-5.5 w-5.5" /> },
-  { id: "bank", label: "Bank Transfer", icon: <BankIcon className="h-5.5 w-5.5" /> },
+  { id: "card" as const, icon: <CardIcon className="h-5.5 w-5.5" /> },
+  { id: "ewallet" as const, icon: <WalletIcon className="h-5.5 w-5.5" /> },
+  { id: "bank" as const, icon: <BankIcon className="h-5.5 w-5.5" /> },
 ];
 
 export default function PaymentPage() {
   const router = useRouter();
   const { clear } = useCart();
+  const { dict } = useLocale();
   const draft = useSyncExternalStore(draftStore.subscribe, draftStore.getSnapshot, () => null);
   const [method, setMethod] = useState(METHODS[0].id);
   const [processing, setProcessing] = useState(false);
@@ -40,11 +42,11 @@ export default function PaymentPage() {
             <CardIcon className="h-9 w-9 text-espresso-500" />
           </div>
           <h1 className="mt-5 font-display text-2xl font-semibold text-espresso-900">
-            Nothing to pay for
+            {dict.payment.nothingTitle}
           </h1>
           <Link href="/checkout" className="mt-7">
             <Button size="lg" variant="secondary">
-              <ArrowLeftIcon className="h-4 w-4" /> Back to Checkout
+              <ArrowLeftIcon className="h-4 w-4" /> {dict.payment.backToCheckout}
             </Button>
           </Link>
         </div>
@@ -72,15 +74,15 @@ export default function PaymentPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-      <p className="section-kicker">Secure checkout</p>
+      <p className="section-kicker">{dict.payment.kicker}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-espresso-900">
-        Payment
+        {dict.payment.title}
       </h1>
 
       <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
         <section className="card flex-1 p-6">
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-caramel-600">
-            Payment Method
+            {dict.payment.paymentMethod}
           </h2>
           <div className="mt-4 space-y-3">
             {METHODS.map((m) => (
@@ -104,19 +106,18 @@ export default function PaymentPage() {
                 >
                   {m.icon}
                 </span>
-                <span className="font-semibold text-espresso-900">{m.label}</span>
+                <span className="font-semibold text-espresso-900">{dict.payment.method[m.id]}</span>
               </button>
             ))}
           </div>
           <p className="mt-5 rounded-2xl bg-cream-100 px-4 py-3 text-xs leading-5 text-muted-foreground">
-            Demo checkout — no real money is charged. Replace with a payment
-            provider to go live.
+            {dict.payment.demoNote}
           </p>
         </section>
 
         <Card className="w-full shrink-0 p-6 lg:w-80">
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-caramel-600">
-            Order Summary
+            {dict.checkout.orderSummary}
           </h2>
           <ul className="mt-4 space-y-3 text-sm">
             {draft.items.map((item) => (
@@ -130,6 +131,11 @@ export default function PaymentPage() {
                       {item.variantLabel} · ×{item.qty}
                     </span>
                   )}
+                  {item.note && (
+                    <span className="block text-xs italic text-muted-foreground">
+                      “{item.note}”
+                    </span>
+                  )}
                 </span>
                 <span className="whitespace-nowrap font-medium text-espresso-800">
                   {formatIDR(item.qty * item.price)}
@@ -138,7 +144,7 @@ export default function PaymentPage() {
             ))}
           </ul>
           <div className="mt-4 flex justify-between border-t border-espresso-100 pt-4 text-lg">
-            <span className="font-display font-semibold text-espresso-900">Total</span>
+            <span className="font-display font-semibold text-espresso-900">{dict.cart.total}</span>
             <span className="font-display font-semibold text-caramel-600">
               {formatIDR(draft.subtotal)}
             </span>
@@ -150,7 +156,9 @@ export default function PaymentPage() {
             size="lg"
             className="mt-6 w-full"
           >
-            {processing ? "Processing…" : `Pay ${formatIDR(draft.subtotal)}`}
+            {processing
+              ? dict.payment.processing
+              : interpolate(dict.payment.pay, { amount: formatIDR(draft.subtotal) })}
           </Button>
         </Card>
       </div>

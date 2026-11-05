@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import type { MapPoint } from "@/components/map-picker";
 import { formatIDR } from "@/lib/format";
+import { useLocale } from "@/lib/i18n";
 import {
   PICKUP_HOURS,
   formatHour,
@@ -29,6 +30,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function CheckoutPage() {
   const router = useRouter();
   const { lines, subtotal, count } = useCart();
+  const { dict } = useLocale();
 
   const [method, setMethod] = useState<Method>("pickup");
   const [hour, setHour] = useState("");
@@ -44,11 +46,12 @@ export default function CheckoutPage() {
       lines.map((l) => ({
         key: l.key,
         name: l.name,
-        variant: l.variantLabel,
+        variant: l.variantLabel ?? dict.cart.standard,
+        note: l.note,
         qty: l.qty,
         total: l.qty * l.price,
       })),
-    [lines],
+    [lines, dict],
   );
 
   if (count === 0) {
@@ -59,13 +62,13 @@ export default function CheckoutPage() {
             <StoreIcon className="h-9 w-9 text-espresso-500" />
           </div>
           <h1 className="mt-5 font-display text-2xl font-semibold text-espresso-900">
-            Nothing to check out
+            {dict.checkout.nothingTitle}
           </h1>
           <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
-            Your cart is empty — add some drinks first.
+            {dict.checkout.nothingBody}
           </p>
           <Link href="/" className="mt-7">
-            <Button size="lg">Browse Menu</Button>
+            <Button size="lg">{dict.cart.browseMenu}</Button>
           </Link>
         </div>
       </main>
@@ -75,14 +78,14 @@ export default function CheckoutPage() {
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     if (method === "pickup") {
-      if (!hour) next.hour = "Please choose a pickup hour.";
+      if (!hour) next.hour = dict.checkout.errHour;
     } else {
-      if (!recipient.trim()) next.recipient = "Recipient name is required.";
-      if (!phone.trim()) next.phone = "Phone number is required.";
-      if (!email.trim()) next.email = "Email is required.";
-      else if (!EMAIL_RE.test(email.trim())) next.email = "Enter a valid email address.";
-      if (address.trim().length < 10) next.address = "Enter your full address (min. 10 characters).";
-      if (!mapPoint) next.mapPoint = "Pin your delivery point on the map.";
+      if (!recipient.trim()) next.recipient = dict.checkout.errRecipient;
+      if (!phone.trim()) next.phone = dict.checkout.errPhone;
+      if (!email.trim()) next.email = dict.checkout.errEmailRequired;
+      else if (!EMAIL_RE.test(email.trim())) next.email = dict.checkout.errEmailInvalid;
+      if (address.trim().length < 10) next.address = dict.checkout.errAddress;
+      if (!mapPoint) next.mapPoint = dict.checkout.errMapPoint;
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -137,9 +140,9 @@ export default function CheckoutPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-      <p className="section-kicker">Almost there</p>
+      <p className="section-kicker">{dict.checkout.kicker}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-espresso-900">
-        Checkout
+        {dict.checkout.title}
       </h1>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -147,11 +150,11 @@ export default function CheckoutPage() {
           {/* Delivery method */}
           <section>
             <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-caramel-600">
-              Delivery Option
+              {dict.checkout.deliveryOption}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
-              {methodCard("pickup", <StoreIcon className="h-5.5 w-5.5" />, "Pick Up", "Grab it at our store · 09:00–21:00")}
-              {methodCard("deliver", <ScooterIcon className="h-5.5 w-5.5" />, "Deliver to My Address", "We bring it to your door")}
+              {methodCard("pickup", <StoreIcon className="h-5.5 w-5.5" />, dict.checkout.pickupTitle, dict.checkout.pickupSubtitle)}
+              {methodCard("deliver", <ScooterIcon className="h-5.5 w-5.5" />, dict.checkout.deliverTitle, dict.checkout.deliverSubtitle)}
             </div>
           </section>
 
@@ -159,10 +162,10 @@ export default function CheckoutPage() {
           {method === "pickup" && (
             <section>
               <h2 className="mb-1 font-display text-base font-semibold text-espresso-900">
-                Pick Up Hour
+                {dict.checkout.pickupHour}
               </h2>
               <p className="mb-3 text-xs text-muted-foreground">
-                Available hourly between 09:00 and 21:00.
+                {dict.checkout.pickupHourHint}
               </p>
               <div className="flex flex-wrap gap-2">
                 {PICKUP_HOURS.map((h) => (
@@ -183,62 +186,62 @@ export default function CheckoutPage() {
           {method === "deliver" && (
             <section className="card space-y-5 p-6">
               <h2 className="font-display text-lg font-semibold text-espresso-900">
-                Delivery Details
+                {dict.checkout.deliveryDetails}
               </h2>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                <Field label="Recipient Name" htmlFor="recipient" error={errors.recipient}>
+                <Field label={dict.checkout.recipientLabel} htmlFor="recipient" error={errors.recipient}>
                   <Input
                     id="recipient"
                     type="text"
                     autoComplete="name"
                     value={recipient}
                     onChange={(e) => setRecipient(e.target.value)}
-                    placeholder="e.g. Budi Santoso"
+                    placeholder={dict.checkout.recipientPlaceholder}
                     invalid={!!errors.recipient}
                   />
                 </Field>
-                <Field label="Phone Number" htmlFor="phone" error={errors.phone}>
+                <Field label={dict.checkout.phoneLabel} htmlFor="phone" error={errors.phone}>
                   <Input
                     id="phone"
                     type="tel"
                     autoComplete="tel"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g. 0812 3456 7890"
+                    placeholder={dict.checkout.phonePlaceholder}
                     invalid={!!errors.phone}
                   />
                 </Field>
               </div>
 
-              <Field label="Email" htmlFor="email" error={errors.email}>
+              <Field label={dict.checkout.emailLabel} htmlFor="email" error={errors.email}>
                 <Input
                   id="email"
                   type="email"
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder={dict.checkout.emailPlaceholder}
                   invalid={!!errors.email}
                 />
               </Field>
 
-              <Field label="Full Address" htmlFor="address" error={errors.address}>
+              <Field label={dict.checkout.addressLabel} htmlFor="address" error={errors.address}>
                 <Textarea
                   id="address"
                   autoComplete="street-address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   rows={3}
-                  placeholder="Street name, building/unit, district, city, province, postal code"
+                  placeholder={dict.checkout.addressPlaceholder}
                   invalid={!!errors.address}
                 />
               </Field>
 
               <div>
-                <span className="field-label">Map Point</span>
+                <span className="field-label">{dict.checkout.mapPoint}</span>
                 <p className="-mt-1 mb-3 text-xs text-muted-foreground">
-                  Pin the exact delivery point on the map.
+                  {dict.checkout.mapPointHint}
                 </p>
                 <MapPicker point={mapPoint} onChange={setMapPoint} />
                 {errors.mapPoint && (
@@ -255,7 +258,7 @@ export default function CheckoutPage() {
         {/* Order summary */}
         <Card className="w-full shrink-0 p-6 lg:w-80">
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-caramel-600">
-            Order Summary
+            {dict.checkout.orderSummary}
           </h2>
           <ul className="mt-4 space-y-3 text-sm">
             {summary.map((item) => (
@@ -269,6 +272,11 @@ export default function CheckoutPage() {
                       {item.variant} · ×{item.qty}
                     </span>
                   )}
+                  {item.note && (
+                    <span className="block text-xs italic text-muted-foreground">
+                      “{item.note}”
+                    </span>
+                  )}
                 </span>
                 <span className="whitespace-nowrap font-medium text-espresso-800">
                   {formatIDR(item.total)}
@@ -277,20 +285,20 @@ export default function CheckoutPage() {
             ))}
           </ul>
           <div className="mt-4 flex justify-between border-t border-espresso-100 pt-4 text-lg">
-            <span className="font-display font-semibold text-espresso-900">Total</span>
+            <span className="font-display font-semibold text-espresso-900">{dict.cart.total}</span>
             <span className="font-display font-semibold text-caramel-600">
               {formatIDR(subtotal)}
             </span>
           </div>
           <Button type="submit" size="lg" className="mt-6 w-full">
-            Continue to Payment
+            {dict.checkout.continueToPayment}
             <ArrowRightIcon className="h-4 w-4" />
           </Button>
           <Link
             href="/cart"
             className="mt-3 block text-center text-sm font-semibold text-espresso-600 underline-offset-4 transition hover:text-espresso-900 hover:underline"
           >
-            Back to cart
+            {dict.checkout.backToCart}
           </Link>
         </Card>
       </form>

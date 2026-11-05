@@ -2,25 +2,26 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Button, Input, cn } from "@/components/ui";
+import { useLocale } from "@/lib/i18n";
 import { CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
 
 const STEPS = [
   {
     id: "accepted",
-    title: "Order accepted",
-    body: "We’ve received your order.",
+    titleKey: "stepAcceptedTitle",
+    bodyKey: "stepAcceptedBody",
     Icon: CheckIcon,
   },
   {
     id: "processed",
-    title: "Processed",
-    body: "Your drinks are being prepared.",
+    titleKey: "stepProcessedTitle",
+    bodyKey: "stepProcessedBody",
     Icon: ClockIcon,
   },
   {
     id: "ready",
-    title: "Ready to Pick-Up",
-    body: "Grab it at our store counter.",
+    titleKey: "stepReadyTitle",
+    bodyKey: "stepReadyBody",
     Icon: StoreIcon,
   },
 ] as const;
@@ -30,8 +31,8 @@ type Phase = "idle" | "loading" | "done";
 const SEARCH_MS = 1400;
 const STEP_DELAY_MS = 5000;
 
-function formatTimestamp(iso: string) {
-  return new Intl.DateTimeFormat("en-US", {
+function formatTimestamp(iso: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -41,6 +42,7 @@ function formatTimestamp(iso: string) {
 }
 
 export default function OrderStatusPage() {
+  const { locale, dict } = useLocale();
   const [orderNumber, setOrderNumber] = useState("");
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
@@ -68,7 +70,7 @@ export default function OrderStatusPage() {
     e.preventDefault();
     const value = orderNumber.trim().toUpperCase();
     if (!value) {
-      setError("Enter your order number.");
+      setError(dict.orderStatus.errOrderNumber);
       return;
     }
     setError("");
@@ -87,12 +89,12 @@ export default function OrderStatusPage() {
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
       <div className="card w-full p-8 sm:p-10">
-        <p className="section-kicker">Customer care</p>
+        <p className="section-kicker">{dict.orderStatus.kicker}</p>
         <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-espresso-900">
-          Check order status
+          {dict.orderStatus.title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Enter your order number to see the latest update.
+          {dict.orderStatus.subtitle}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -103,17 +105,17 @@ export default function OrderStatusPage() {
                 setOrderNumber(e.target.value);
                 if (error) setError("");
               }}
-              placeholder="e.g. KS-A12B3C"
+              placeholder={dict.orderStatus.placeholder}
               invalid={!!error}
               disabled={phase !== "idle"}
-              aria-label="Order number"
+              aria-label={dict.orderStatus.orderNumberAria}
               maxLength={32}
               autoComplete="off"
             />
             {error && <p className="field-error">{error}</p>}
           </div>
           <Button type="submit" size="lg" disabled={phase !== "idle"} className="sm:mt-0">
-            Track Order
+            {dict.orderStatus.trackButton}
           </Button>
         </form>
 
@@ -125,10 +127,10 @@ export default function OrderStatusPage() {
                   <span className="h-5 w-5 animate-spin rounded-full border-2 border-espresso-300 border-t-espresso-700" />
                 </span>
                 <p className="text-sm font-semibold text-espresso-800">
-                  Looking up order {orderNumber}
+                  {dict.orderStatus.loadingTitle.replace("{number}", orderNumber)}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  This usually takes a moment…
+                  {dict.orderStatus.loadingBody}
                 </p>
               </div>
             )}
@@ -137,7 +139,7 @@ export default function OrderStatusPage() {
               <>
                 <div className="inline-flex flex-col items-center gap-1 rounded-full border border-espresso-200 bg-cream-50 px-6 py-3">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Order number
+                    {dict.orderStatus.orderNumberLabel}
                   </span>
                   <span className="font-display text-lg font-semibold text-caramel-600">
                     {orderNumber}
@@ -153,9 +155,9 @@ export default function OrderStatusPage() {
                     className="space-y-8"
                     role="status"
                     aria-live="polite"
-                    aria-label="Order status timeline"
+                    aria-label={dict.orderStatus.timelineAria}
                   >
-                    {STEPS.map(({ id, title, body, Icon }, i) => {
+                    {STEPS.map(({ id, titleKey, bodyKey, Icon }, i) => {
                       const isShown = i < revealed;
                       return (
                         <li key={id} className="relative flex gap-4">
@@ -176,13 +178,13 @@ export default function OrderStatusPage() {
                                 isShown ? "text-espresso-900" : "text-muted-foreground",
                               )}
                             >
-                              {title}
+                              {dict.orderStatus[titleKey]}
                             </p>
-                            <p className="text-sm text-muted-foreground">{body}</p>
+                            <p className="text-sm text-muted-foreground">{dict.orderStatus[bodyKey]}</p>
                             {id === "accepted" && isShown && (
                               <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1 text-xs font-medium text-espresso-700">
                                 <ClockIcon className="h-3.5 w-3.5" />
-                                {formatTimestamp(acceptedAt)}
+                                {formatTimestamp(acceptedAt, locale)}
                               </p>
                             )}
                           </div>
@@ -194,7 +196,7 @@ export default function OrderStatusPage() {
 
                 {revealed === STEPS.length && (
                   <div className="mt-10 rounded-2xl bg-success/10 px-5 py-4 text-sm font-medium text-success">
-                    Your order is ready to be picked up — see you at the store!
+                    {dict.orderStatus.readyNotice}
                   </div>
                 )}
 
@@ -204,7 +206,7 @@ export default function OrderStatusPage() {
                     onClick={reset}
                     className="mt-6 inline-block text-sm font-semibold text-espresso-600 underline-offset-4 transition hover:text-espresso-900 hover:underline"
                   >
-                    Check another order
+                    {dict.orderStatus.checkAnother}
                   </button>
                 )}
               </>

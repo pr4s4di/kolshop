@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
 import { formatIDR } from "@/lib/format";
+import { useLocale, interpolate } from "@/lib/i18n";
 import { ArrowRightIcon, CartIcon, CupIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
-import { Button, Card, EmptyState } from "@/components/ui";
+import { Button, Card, EmptyState, Input } from "@/components/ui";
 
 export default function CartPage() {
-  const { lines, subtotal, setQty, removeLine } = useCart();
+  const { lines, subtotal, setQty, setNote, removeLine } = useCart();
+  const { dict } = useLocale();
 
   if (lines.length === 0) {
     return (
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
         <EmptyState
           icon={<CartIcon className="h-9 w-9" />}
-          title="Your cart is empty"
-          body="Add some drinks from the menu and they will show up here, ready for checkout."
+          title={dict.cart.empty.title}
+          body={dict.cart.empty.body}
           action={
             <Link href="/">
-              <Button size="lg">Browse Menu</Button>
+              <Button size="lg">{dict.cart.browseMenu}</Button>
             </Link>
           }
         />
@@ -28,9 +30,9 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-      <p className="section-kicker">Your order</p>
+      <p className="section-kicker">{dict.cart.kicker}</p>
       <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-espresso-900">
-        Cart
+        {dict.cart.title}
       </h1>
 
       <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -46,15 +48,24 @@ export default function CartPage() {
                   {line.name}
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-muted-foreground">
-                  {line.variantLabel ?? "Standard"}
+                  {line.variantLabel ?? dict.cart.standard}
                 </p>
+                <Input
+                  type="text"
+                  value={line.note ?? ""}
+                  onChange={(e) => setNote(line.key, e.target.value)}
+                  maxLength={80}
+                  placeholder={dict.cart.notePlaceholder}
+                  aria-label={interpolate(dict.cart.noteAria, { name: line.name })}
+                  className="mt-2 h-9 rounded-xl px-3 text-xs"
+                />
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setQty(line.key, line.qty - 1)}
-                  aria-label={`Decrease quantity of ${line.name}`}
+                  aria-label={interpolate(dict.cart.decreaseQty, { name: line.name })}
                   className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-espresso-200 bg-white text-espresso-700 transition-all duration-200 hover:border-espresso-400 hover:bg-cream-50 active:scale-95"
                 >
                   <MinusIcon className="h-4 w-4" />
@@ -68,7 +79,7 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={() => setQty(line.key, line.qty + 1)}
-                  aria-label={`Increase quantity of ${line.name}`}
+                  aria-label={interpolate(dict.cart.increaseQty, { name: line.name })}
                   className="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-espresso-200 bg-white text-espresso-700 transition-all duration-200 hover:border-espresso-400 hover:bg-cream-50 active:scale-95"
                 >
                   <PlusIcon className="h-4 w-4" />
@@ -82,7 +93,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={() => removeLine(line.key)}
-                aria-label={`Remove ${line.name} from cart`}
+                aria-label={interpolate(dict.cart.removeLine, { name: line.name })}
                 className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-espresso-300 transition-all duration-200 hover:bg-red-50 hover:text-destructive active:scale-95"
               >
                 <TrashIcon className="h-4.5 w-4.5" />
@@ -93,21 +104,21 @@ export default function CartPage() {
 
         <Card className="w-full shrink-0 p-6 lg:w-80">
           <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-caramel-600">
-            Summary
+            {dict.cart.summary}
           </h2>
           <dl className="mt-4 space-y-2.5 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Subtotal</dt>
+              <dt className="text-muted-foreground">{dict.cart.subtotal}</dt>
               <dd className="font-semibold text-espresso-900">
                 {formatIDR(subtotal)}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Delivery</dt>
-              <dd className="font-medium text-espresso-800">Selected at checkout</dd>
+              <dt className="text-muted-foreground">{dict.cart.delivery}</dt>
+              <dd className="font-medium text-espresso-800">{dict.cart.selectedAtCheckout}</dd>
             </div>
             <div className="flex justify-between border-t border-espresso-100 pt-3 text-lg">
-              <dt className="font-display font-semibold text-espresso-900">Total</dt>
+              <dt className="font-display font-semibold text-espresso-900">{dict.cart.total}</dt>
               <dd className="font-display font-semibold text-caramel-600">
                 {formatIDR(subtotal)}
               </dd>
@@ -115,7 +126,7 @@ export default function CartPage() {
           </dl>
           <Link href="/checkout" className="mt-6 block">
             <Button size="lg" className="w-full">
-              Proceed to Checkout
+              {dict.cart.proceedToCheckout}
               <ArrowRightIcon className="h-4 w-4" />
             </Button>
           </Link>
@@ -123,7 +134,7 @@ export default function CartPage() {
             href="/"
             className="mt-3 block text-center text-sm font-semibold text-espresso-600 underline-offset-4 transition hover:text-espresso-900 hover:underline"
           >
-            Keep shopping
+            {dict.cart.keepShopping}
           </Link>
         </Card>
       </div>

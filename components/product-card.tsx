@@ -4,11 +4,13 @@ import { useState } from "react";
 import type { Product } from "@/lib/products";
 import { formatIDR } from "@/lib/format";
 import { useCart } from "@/components/cart-provider";
+import { useLocale } from "@/lib/i18n";
 import { CheckIcon, CupIcon } from "@/components/icons";
 import { cn } from "@/components/ui";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
+  const { dict } = useLocale();
   const [variantId, setVariantId] = useState<string | undefined>(
     product.variants[0]?.id,
   );
@@ -27,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/40 blur-md transition-transform duration-500 group-hover:scale-125" />
         <CupIcon className="h-20 w-20 text-espresso-400/70 transition-transform duration-500 group-hover:scale-110" />
         <span className="absolute bottom-2.5 right-3 rounded-full bg-white/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-espresso-500">
-          Photo soon
+          {dict.productCard.photoSoon}
         </span>
       </div>
 
@@ -70,10 +72,10 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {added ? (
             <>
-              <CheckIcon className="h-4 w-4" /> Added
+              <CheckIcon className="h-4 w-4" /> {dict.productCard.added}
             </>
           ) : (
-            "Add to Cart"
+            dict.productCard.addToCart
           )}
         </button>
       </div>

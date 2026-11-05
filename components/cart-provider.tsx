@@ -21,6 +21,7 @@ export type CartLine = {
   variantLabel?: string;
   price: number;
   qty: number;
+  note?: string;
 };
 type CartContextValue = {
   lines: CartLine[];
@@ -29,6 +30,7 @@ type CartContextValue = {
   addItem: (product: Product, variant?: Variant) => void;
   removeLine: (key: string) => void;
   setQty: (key: string, qty: number) => void;
+  setNote: (key: string, note: string) => void;
   clear: () => void;
 };
 
@@ -47,7 +49,8 @@ export function isValidCartLine(v: unknown): v is CartLine {
     Number.isFinite(l.qty) &&
     l.qty > 0 &&
     (l.variantId === undefined || typeof l.variantId === "string") &&
-    (l.variantLabel === undefined || typeof l.variantLabel === "string")
+    (l.variantLabel === undefined || typeof l.variantLabel === "string") &&
+    (l.note === undefined || typeof l.note === "string")
   );
 }
 
@@ -105,6 +108,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
           ),
     );
   }, []);
+  const setNote = useCallback((key: string, note: string) => {
+    const trimmed = note.trim();
+    cartStore.write(
+      cartStore.getSnapshot().map((l) => {
+        if (l.key !== key) return l;
+        if (!trimmed) {
+          const rest = { ...l };
+          delete rest.note;
+          return rest;
+        }
+        return { ...l, note: trimmed };
+      }),
+    );
+  }, []);
 
   const clear = useCallback(() => cartStore.write([]), []);
 
@@ -119,8 +136,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [lines]);
 
   const value = useMemo(
-    () => ({ lines, count, subtotal, addItem, removeLine, setQty, clear }),
-    [lines, count, subtotal, addItem, removeLine, setQty, clear],
+    () => ({ lines, count, subtotal, addItem, removeLine, setQty, setNote, clear }),
+    [lines, count, subtotal, addItem, removeLine, setQty, setNote, clear],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

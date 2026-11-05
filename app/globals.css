@@ -1,9 +1,10 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
 /* KolShop design tokens — warm espresso & cream                        */
 /* ------------------------------------------------------------------ */
-@theme inline {
+@theme {
   --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
 
@@ -57,6 +58,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
   body {
@@ -142,4 +144,99 @@
   .section-kicker {
     @apply text-xs font-bold uppercase tracking-[0.18em] text-caramel-600;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark mode — flipped scale                                          */
+/* cream → dark browns (backgrounds/surfaces)                         */
+/* espresso → light tans/creams (text)                                */
+/* caramel → brighter golds (accents)                                 */
+/* ------------------------------------------------------------------ */
+.dark {
+  color-scheme: dark;
+
+  /* Cream neutral surfaces → dark browns */
+  --color-cream-50: #171007;
+  --color-cream-100: #1e140b;
+  --color-cream-200: #271b10;
+  --color-cream-300: #332516;
+
+  /* Espresso browns → light tans */
+  --color-espresso-200: #43301f;
+  --color-espresso-300: #6f5640;
+  --color-espresso-400: #94745a;
+  --color-espresso-500: #b99577;
+  --color-espresso-600: #d2b191;
+  --color-espresso-700: #e3c9ae;
+  --color-espresso-800: #eedbc8;
+  --color-espresso-900: #f7ecdf;
+
+  /* Caramel accents → brighter golds */
+  --color-caramel-400: #e3b47f;
+  --color-caramel-500: #d9a15f;
+  --color-caramel-600: #eabf87;
+  --color-caramel-700: #f5d6a8;
+
+  /* Semantic aliases */
+  --color-background: var(--color-cream-50);
+  --color-foreground: var(--color-espresso-900);
+  --color-card: #221710;
+  --color-card-foreground: var(--color-espresso-900);
+  --color-muted: var(--color-cream-200);
+  --color-muted-foreground: #bca996;
+  --color-border: #382a1c;
+  --color-ring: var(--color-caramel-500);
+  --color-primary: var(--color-espresso-500);
+  --color-primary-foreground: #1e140b;
+  --color-secondary: var(--color-cream-100);
+  --color-secondary-foreground: var(--color-espresso-800);
+  --color-accent: var(--color-caramel-500);
+  --color-accent-foreground: #1e140b;
+  --color-destructive: #e0524a;
+  --color-destructive-foreground: #1e140b;
+  --color-success: #5fae7e;
+  --color-success-foreground: #1e140b;
+
+  --shadow-cozy: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -8px rgb(0 0 0 / 0.55);
+  --shadow-cozy-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -12px rgb(0 0 0 / 0.65);
+}
+
+/* Hardcoded-scale surface/button classes re-styled for dark contrast.
+   `.dark .input:not(.input-error)` keeps the destructive error state intact. */
+.dark .btn-primary {
+  @apply bg-caramel-500 text-primary-foreground shadow-sm hover:bg-caramel-400;
+}
+.dark .btn-secondary {
+  @apply border-espresso-600 bg-card text-espresso-800 hover:border-espresso-500 hover:bg-cream-100;
+}
+.dark .btn-soft {
+  @apply bg-cream-200 text-espresso-800 hover:bg-cream-300;
+}
+.dark .input:not(.input-error) {
+  @apply border-espresso-500 bg-cream-100 text-espresso-900 placeholder:text-espresso-400 focus:border-caramel-500 focus:ring-caramel-500/15;
+}
+.dark .chip-idle {
+  @apply border-espresso-500 bg-cream-100 text-espresso-700 hover:border-espresso-600 hover:bg-cream-200;
+}
+.dark .chip-active {
+  @apply border-caramel-500 bg-caramel-500 text-accent-foreground shadow-sm;
+}
+.dark .badge {
+  @apply text-accent-foreground;
+}
+
+/* Page-level raw `bg-white` / `text-white` surfaces that would otherwise stay
+   glaring white (or white-on-accent) in dark mode. Converting them to the dark
+   card/accent foreground keeps the whole app readable without per-page edits. */
+.dark .bg-white {
+  background-color: var(--color-card);
+}
+.dark .bg-white\/70 {
+  background-color: rgb(255 255 255 / 0.08);
+}
+.dark .bg-white\/40 {
+  background-color: rgb(255 255 255 / 0.05);
+}
+.dark .text-white {
+  color: var(--color-accent-foreground);
 }
