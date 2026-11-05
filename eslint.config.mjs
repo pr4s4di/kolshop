@@ -12,7 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Skill bundles under .claude are external content, not app code.
+    ".claude/**",
   ]),
+
 ]);
 
 export default eslintConfig;
