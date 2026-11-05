@@ -73,7 +73,7 @@ export default function OrdalLayout({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="mx-auto flex min-h-full w-full max-w-7xl flex-col lg:flex-row">
+    <div className="flex min-h-full w-full flex-col lg:flex-row">
       <aside className="sticky top-0 z-30 border-b border-border bg-card lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:flex-col">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 lg:px-6 lg:pt-6">
           <Link href="/ordal" className="flex items-center gap-2.5">

@@ -40,7 +40,7 @@ export default function SettingsPage() {
   };
 
   const taxHint = form.priceIncludesTax
-    ? "Tax is included in the menu prices — the POS total stays unchanged and the tax portion is itemized."
+    ? "Tax is included in the menu prices, so the POS total stays unchanged and the tax portion is itemized."
     : "Tax is added on top of the subtotal at the register.";
 
   return (

@@ -146,7 +146,7 @@ export type Dictionary = {
 
 const en: Dictionary = {
   meta: {
-    title: "KolShop — Online Coffee Shop",
+    title: "KolShop | Online Coffee Shop",
     description: "Order coffee, espresso, and more for pickup or delivery.",
   },
   common: {
@@ -193,7 +193,7 @@ const en: Dictionary = {
   },
   checkout: {
     nothingTitle: "Nothing to check out",
-    nothingBody: "Your cart is empty — add some drinks first.",
+    nothingBody: "Your cart is empty. Add some drinks first.",
     kicker: "Almost there",
     title: "Checkout",
     deliveryOption: "Delivery Option",
@@ -238,7 +238,7 @@ const en: Dictionary = {
       bank: "Bank Transfer",
     },
     demoNote:
-      "Demo checkout — no real money is charged. Replace with a payment provider to go live.",
+      "Demo checkout: no real money is charged. Replace with a payment provider to go live.",
     processing: "Processing…",
     pay: "Pay {amount}",
   },
@@ -246,7 +246,7 @@ const en: Dictionary = {
     title: "Thank you! Your order is confirmed",
     orderNumber: "Order number",
     simulationNote:
-      "Your order is simulated for this demo — no email was sent and no real payment was charged.",
+      "Your order is simulated for this demo: no email was sent and no real payment was charged.",
     orderAgain: "Order Again",
   },
   orderStatus: {
@@ -267,12 +267,12 @@ const en: Dictionary = {
     loadingBody: "This usually takes a moment…",
     errOrderNumber: "Enter your order number.",
     timelineAria: "Order status timeline",
-    readyNotice: "Your order is ready to be picked up — see you at the store!",
+    readyNotice: "Your order is ready to be picked up. See you at the store!",
     checkAnother: "Check another order",
   },
   mapPicker: {
     pointSelected:
-      "Point selected: {lat}, {lng} — click the map to move it",
+      "Point selected: {lat}, {lng}. Click the map to move it",
     pinPrompt: "Click on the map to pin your delivery point.",
   },
   errorBoundary: {
@@ -291,7 +291,7 @@ const en: Dictionary = {
 
 const id: Dictionary = {
   meta: {
-    title: "KolShop — Kedai Kopi Online",
+    title: "KolShop | Kedai Kopi Online",
     description: "Pesan kopi, espresso, dan lainnya untuk diambil atau diantar.",
   },
   common: {
@@ -338,7 +338,7 @@ const id: Dictionary = {
   },
   checkout: {
     nothingTitle: "Tidak ada yang di-checkout",
-    nothingBody: "Keranjangmu kosong — tambahkan minuman dulu.",
+    nothingBody: "Keranjangmu kosong. Tambahkan minuman dulu.",
     kicker: "Hampir selesai",
     title: "Checkout",
     deliveryOption: "Opsi Pengiriman",
@@ -383,7 +383,7 @@ const id: Dictionary = {
       bank: "Transfer Bank",
     },
     demoNote:
-      "Checkout demo — tidak ada uang asli yang dikenakan. Ganti dengan penyedia pembayaran untuk versi langsung.",
+      "Checkout demo: tidak ada uang asli yang dikenakan. Ganti dengan penyedia pembayaran untuk versi langsung.",
     processing: "Memproses…",
     pay: "Bayar {amount}",
   },
@@ -391,7 +391,7 @@ const id: Dictionary = {
     title: "Terima kasih! Pesananmu dikonfirmasi",
     orderNumber: "Nomor pesanan",
     simulationNote:
-      "Pesananmu disimulasikan untuk demo ini — tidak ada email yang dikirim dan tidak ada pembayaran asli yang dikenakan.",
+      "Pesananmu disimulasikan untuk demo ini: tidak ada email yang dikirim dan tidak ada pembayaran asli yang dikenakan.",
     orderAgain: "Pesan Lagi",
   },
   orderStatus: {
@@ -412,11 +412,11 @@ const id: Dictionary = {
     loadingBody: "Ini biasanya membutuhkan waktu sebentar…",
     errOrderNumber: "Masukkan nomor pesanan.",
     timelineAria: "Linimasa status pesanan",
-    readyNotice: "Pesananmu siap diambil — sampai jumpa di toko!",
+    readyNotice: "Pesananmu siap diambil. Sampai jumpa di toko!",
     checkAnother: "Cek pesanan lain",
   },
   mapPicker: {
-    pointSelected: "Titik dipilih: {lat}, {lng} — klik peta untuk memindahkannya",
+    pointSelected: "Titik dipilih: {lat}, {lng}. Klik peta untuk memindahkannya",
     pinPrompt: "Klik peta untuk menandai titik pengirimanmu.",
   },
   errorBoundary: {

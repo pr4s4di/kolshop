@@ -121,7 +121,7 @@
     @apply mt-1.5 flex items-center gap-1.5 text-xs font-medium text-destructive;
   }
   .input {
-    @apply w-full rounded-2xl border border-espresso-200 bg-white px-4 py-3 text-sm text-espresso-900 shadow-[0_1px_2px_rgb(60_30_10/0.04)] transition outline-none placeholder:text-espresso-300 focus:border-espresso-500 focus:ring-4 focus:ring-espresso-500/15;
+    @apply w-full rounded-2xl border border-espresso-200 bg-white px-4 py-3 text-sm text-espresso-900 shadow-[0_1px_2px_rgb(60_30_10/0.04)] transition outline-none placeholder:text-espresso-500 focus:border-espresso-500 focus:ring-4 focus:ring-espresso-500/15;
   }
   .input-error {
     @apply border-destructive/70 focus:border-destructive focus:ring-destructive/15;
@@ -213,7 +213,7 @@
   @apply bg-cream-200 text-espresso-800 hover:bg-cream-300;
 }
 .dark .input:not(.input-error) {
-  @apply border-espresso-500 bg-cream-100 text-espresso-900 placeholder:text-espresso-400 focus:border-caramel-500 focus:ring-caramel-500/15;
+  @apply border-espresso-500 bg-cream-100 text-espresso-900 placeholder:text-espresso-500 focus:border-caramel-500 focus:ring-caramel-500/15;
 }
 .dark .chip-idle {
   @apply border-espresso-500 bg-cream-100 text-espresso-700 hover:border-espresso-600 hover:bg-cream-200;

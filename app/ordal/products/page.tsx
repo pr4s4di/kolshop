@@ -76,7 +76,7 @@ export default function ProductsPage() {
         <SectionHeading
           kicker="Ordal"
           title="Products"
-          description="Manage the menu — drinks, prices, factors, and add-ons."
+          description="Manage the menu: drinks, prices, factors, and add-ons."
         />
         <div className="flex gap-2.5">
           <Button variant="secondary" onClick={() => setCatModal(true)}>
