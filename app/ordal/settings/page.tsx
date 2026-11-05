@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button, Card, Field, Input, SectionHeading, Textarea } from "@/components/ui";
 import { NoAccess, useCurrentUser } from "../_shared";
-import { getSettings, hasCapability, updateSettings, type Settings } from "@/lib/db";
+import { getSettings, hasCapability, updateSettings, initDb, type Settings } from "@/lib/db";
 
 export default function SettingsPage() {
   const user = useCurrentUser();
@@ -142,6 +142,27 @@ export default function SettingsPage() {
             placeholder="Thanks for visiting!"
           />
         </Field>
+      </Card>
+
+      <Card className="space-y-4 border-destructive/30">
+        <h2 className="font-display text-xl font-semibold text-espresso-900">Danger zone</h2>
+        <p className="text-sm text-muted-foreground">
+          Re-seed the database with default categories, products, and the master user.
+          This will not delete existing data — it only fills in missing records.
+        </p>
+        <Button variant="secondary" onClick={async () => {
+          try {
+            await initDb();
+            setSuccess(true);
+            setError("");
+            setTimeout(() => setSuccess(false), 3000);
+          } catch (err) {
+            console.error("[KolShop] Manual re-seed failed:", err);
+            setError("Failed to re-seed database. Check console for details.");
+          }
+        }}>
+          Re-seed database
+        </Button>
       </Card>
     </div>
   );

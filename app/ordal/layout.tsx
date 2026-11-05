@@ -41,18 +41,23 @@ export default function OrdalLayout({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    let disposed = false;
-    initDb()
-      .catch(() => undefined)
-      .then(() => {
-        if (disposed) return;
-        notifySessionChanged();
-        setReady(true);
-      });
-    return () => {
-      disposed = true;
-    };
-  }, []);
+      let disposed = false;
+      initDb()
+        .then(() => {
+          if (disposed) return;
+          notifySessionChanged();
+          setReady(true);
+        })
+        .catch((err) => {
+          if (disposed) return;
+          console.error("[KolShop] Database initialization failed:", err);
+          // Still mark ready so UI loads, but log the error for debugging
+          setReady(true);
+        });
+      return () => {
+        disposed = true;
+      };
+    }, []);
 
   useEffect(() => {
     if (!ready) return;
