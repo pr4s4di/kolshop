@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { ProductCard } from "@/components/product-card";
 import { BeanIcon, ClockIcon, SteamIcon } from "@/components/icons";
 import { useLocale } from "@/lib/i18n";
 import { cn } from "@/components/ui";
-import { listProducts, listCategories } from "@/lib/db";
+import { productsStore } from "@/lib/db/products";
+import { categoriesStore } from "@/lib/db/categories";
 import type { Product as DbProduct, Category } from "@/lib/db/types";
-import type { Product, Variant } from "@/lib/products";
+import type { Product } from "@/lib/products";
 
 function toProductCardProduct(dbProduct: DbProduct, categories: Category[]): Product {
   const category = categories.find((c) => c.id === dbProduct.categoryId)?.name ?? "Coffee";
@@ -20,21 +21,25 @@ function toProductCardProduct(dbProduct: DbProduct, categories: Category[]): Pro
   };
 }
 
+function sortCategories(categories: Category[]): Category[] {
+  return [...categories].sort(
+    (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
+  );
+}
+
 export default function Home() {
   const { dict } = useLocale();
-  const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
 
-  useEffect(() => {
-    const dbProducts = listProducts();
-    const dbCategories = listCategories().filter((c) => c.active);
-    const adapted = dbProducts
-      .filter((p) => p.active)
-      .map((p) => toProductCardProduct(p, dbCategories));
-    setProducts(adapted);
-    setCategories(dbCategories);
-  }, []);
+  // Subscribe to the client DB stores so the grid populates (and updates) when
+  // seeding writes to localStorage — even if this page mounted before seed ran.
+  const dbProducts = useSyncExternalStore(productsStore.subscribe, productsStore.getSnapshot, productsStore.getSnapshot);
+  const dbCategories = useSyncExternalStore(categoriesStore.subscribe, categoriesStore.getSnapshot, categoriesStore.getSnapshot);
+
+  const categories = sortCategories(dbCategories.filter((c) => c.active));
+  const products = dbProducts
+    .filter((p) => p.active)
+    .map((p) => toProductCardProduct(p, categories));
 
   const filteredProducts = selectedCategoryId === "all"
     ? products
