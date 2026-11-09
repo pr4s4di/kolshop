@@ -61,28 +61,23 @@ export default function OrderStatusPage() {
   const [error, setError] = useState("");
   const [phase, setPhase] = useState<Phase>("idle");
   const [revealed, setRevealed] = useState(0);
-  const [acceptedAt, setAcceptedAt] = useState("");
   const [transaction, setTransaction] = useState<{ status: TransactionStatus; statusHistory: { to: TransactionStatus; at: string }[] } | null>(null);
-  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (phase !== "loading") return;
     const t = window.setTimeout(() => {
       const tx = findTransactionByNumber(orderNumber);
       if (!tx) {
-        setNotFound(true);
         setError(dict.orderStatus.errNotFound);
         setPhase("idle");
         return;
       }
-      setNotFound(false);
       setTransaction({ status: tx.status, statusHistory: tx.statusHistory });
-      setAcceptedAt(tx.statusHistory[0]?.at ?? new Date().toISOString());
       setRevealed(1);
       setPhase("done");
     }, SEARCH_MS);
     return () => window.clearTimeout(t);
-  }, [phase, orderNumber]);
+  }, [phase, orderNumber, dict.orderStatus.errNotFound]);
 
   useEffect(() => {
     if (phase !== "done") return;
@@ -99,7 +94,6 @@ export default function OrderStatusPage() {
       return;
     }
     setError("");
-    setNotFound(false);
     setTransaction(null);
     setPhase("loading");
     setRevealed(0);
@@ -111,9 +105,7 @@ export default function OrderStatusPage() {
     setRevealed(0);
     setOrderNumber("");
     setError("");
-    setNotFound(false);
     setTransaction(null);
-    setAcceptedAt("");
   };
 
   return (
@@ -189,7 +181,6 @@ export default function OrderStatusPage() {
                   >
                     {(() => {
                       const stepStatus = getStepStatus(transaction.status, transaction.statusHistory);
-                      type StepKey = "stepAcceptedTitle" | "stepAcceptedBody" | "stepProcessedTitle" | "stepProcessedBody" | "stepReadyTitle" | "stepReadyBody";
                       const stepData = [
                         { id: "accepted", titleKey: "stepAcceptedTitle", bodyKey: "stepAcceptedBody", Icon: CheckIcon, done: stepStatus.accepted.done, at: stepStatus.accepted.at },
                         { id: "processed", titleKey: "stepProcessedTitle", bodyKey: "stepProcessedBody", Icon: ClockIcon, done: stepStatus.processed.done, at: stepStatus.processed.at },

@@ -14,6 +14,9 @@ test("home renders the menu", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Menu Kami" })).toBeVisible();
   await expect(page.locator("article.card").first()).toBeVisible();
   await expect(page.locator("article.card")).toHaveCount(12);
+
+  const espressoCard = page.locator("article.card").filter({ hasText: "Espresso" });
+  await expect(espressoCard.getByRole("img", { name: "Espresso" })).toHaveAttribute("src", /espresso\.png/i);
 });
 
 test("add to cart and view the cart", async ({ page }) => {
@@ -34,6 +37,7 @@ test("add to cart and view the cart", async ({ page }) => {
 
   const line = page.locator("ul li").filter({ hasText: productName });
   await expect(line).toBeVisible();
+  await expect(line.getByRole("img", { name: productName })).toHaveAttribute("src", /espresso\.png/i);
   await expect(page.getByText("Ringkasan")).toBeVisible();
   await expect(line).toContainText("Rp");
   await expect(line).toContainText("22.000");

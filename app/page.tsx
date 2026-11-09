@@ -18,6 +18,7 @@ function toProductCardProduct(dbProduct: DbProduct, categories: Category[]): Pro
     category: category as "Coffee" | "Non-Coffee",
     variants: dbProduct.variants.map((v) => ({ id: v.id, label: v.label })),
     price: dbProduct.price,
+    image: dbProduct.image,
   };
 }
 

@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { isUnoptimizedImage } from "@/lib/image";
 import { Button, Card, Chip, EmptyState, Input, SectionHeading, cn } from "@/components/ui";
 import { CardIcon, CheckIcon, CupIcon, MinusIcon, PlusIcon, TrashIcon, WalletIcon, XIcon } from "@/components/icons";
 import { NoAccess, QrisIcon, SearchIcon, useCurrentUser } from "../_shared";
@@ -154,17 +156,26 @@ export default function PosPage() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((p) => (
-                <button key={p.id} type="button" onClick={() => addProduct(p)} className="card card-hover cursor-pointer p-4 text-left">
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-display text-lg font-semibold text-espresso-900">{p.name}</p>
-                    <span className="rounded-full bg-cream-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-espresso-600">
-                      {categoryById.get(p.categoryId)?.name ?? p.categoryId}
-                    </span>
+                <button key={p.id} type="button" onClick={() => addProduct(p)} className="card card-hover flex cursor-pointer gap-3 p-4 text-left">
+                  <div className="relative grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
+                    {p.image ? (
+                      <Image src={p.image} alt={p.name} fill sizes="56px" className="object-cover" unoptimized={isUnoptimizedImage(p.image)} />
+                    ) : (
+                      <CupIcon className="h-6 w-6" />
+                    )}
                   </div>
-                  <p className="mt-1 text-sm font-semibold text-caramel-600">{formatIDR(p.price)}</p>
-                  {p.variants.length > 0 && (
-                    <p className="mt-2 text-xs text-muted-foreground">{p.variants.map((v) => v.label).join(" · ")}</p>
-                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="truncate font-display text-base font-semibold text-espresso-900">{p.name}</p>
+                      <span className="shrink-0 rounded-full bg-cream-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-espresso-600">
+                        {categoryById.get(p.categoryId)?.name ?? p.categoryId}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-sm font-semibold text-caramel-600">{formatIDR(p.price)}</p>
+                    {p.variants.length > 0 && (
+                      <p className="mt-1 truncate text-xs text-muted-foreground">{p.variants.map((v) => v.label).join(" · ")}</p>
+                    )}
+                  </div>
                 </button>
               ))}
             </div>
@@ -213,25 +224,34 @@ export default function PosPage() {
                   return (
                     <li key={l.key} className="rounded-2xl border border-border bg-background p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-semibold text-espresso-900">{l.name}</p>
-                          {product && product.variants.length > 0 && (
-                            <div className="mt-2 flex flex-wrap gap-1.5">
-                              {product.variants.map((v) => (
-                                <Chip
-                                  key={v.id}
-                                  active={l.variantId === v.id}
-                                  className="px-3 py-1 text-xs"
-                                  onClick={() =>
-                                    updateLine(l.key, { variantId: v.id, variantLabel: v.label, variantPrice: v.price })
-                                  }
-                                >
-                                  {v.label}
-                                  {v.price > 0 ? ` +${formatIDR(v.price)}` : ""}
-                                </Chip>
-                              ))}
-                            </div>
-                          )}
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <div className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
+                            {product?.image ? (
+                              <Image src={product.image} alt={l.name} fill sizes="40px" className="object-cover" unoptimized={isUnoptimizedImage(product.image)} />
+                            ) : (
+                              <CupIcon className="h-5 w-5" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-espresso-900">{l.name}</p>
+                            {product && product.variants.length > 0 && (
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {product.variants.map((v) => (
+                                  <Chip
+                                    key={v.id}
+                                    active={l.variantId === v.id}
+                                    className="px-3 py-1 text-xs"
+                                    onClick={() =>
+                                      updateLine(l.key, { variantId: v.id, variantLabel: v.label, variantPrice: v.price })
+                                    }
+                                  >
+                                    {v.label}
+                                    {v.price > 0 ? ` +${formatIDR(v.price)}` : ""}
+                                  </Chip>
+                                ))}
+                              </div>
+                            )}
+                          </div>
                         </div>
                         <button
                           type="button"

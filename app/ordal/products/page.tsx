@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { Button, Card, EmptyState, Field, Input, SectionHeading } from "@/components/ui";
-import { BeanIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons";
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { Button, Card, EmptyState, Field, Input, SectionHeading, cn } from "@/components/ui";
+import { BeanIcon, CupIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons";
 import { EditIcon, Modal, NoAccess, useCurrentUser } from "../_shared";
+import { compressImageFile, formatBytes, isUnoptimizedImage } from "@/lib/image";
 import {
   createCategory,
   createProduct,
@@ -28,6 +30,7 @@ type FormState = {
   name: string;
   categoryId: string;
   price: string;
+  image: string;
   variants: VariantDraft[];
   addOns: AddOnDraft[];
   active: boolean;
@@ -37,6 +40,7 @@ const EMPTY_FORM: FormState = {
   name: "",
   categoryId: "",
   price: "",
+  image: "",
   variants: [],
   addOns: [],
   active: true,
@@ -47,6 +51,7 @@ function formFromProduct(p: Product): FormState {
     name: p.name,
     categoryId: p.categoryId,
     price: String(p.price),
+    image: p.image ?? "",
     variants: p.variants.map((v) => ({ id: v.id, label: v.label, price: String(v.price) })),
     addOns: p.addOns.map((a) => ({ id: a.id, label: a.label, price: String(a.price) })),
     active: p.active,
@@ -114,7 +119,7 @@ export default function ProductsPage() {
           <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                <th className="px-5 py-3.5">Name</th>
+                <th className="px-5 py-3.5">Product</th>
                 <th className="px-5 py-3.5">Category</th>
                 <th className="px-5 py-3.5">Price</th>
                 <th className="px-5 py-3.5">Variants</th>
@@ -126,7 +131,18 @@ export default function ProductsPage() {
             <tbody className="divide-y divide-border">
               {products.map((p) => (
                 <tr key={p.id} className="transition-colors hover:bg-cream-50">
-                  <td className="px-5 py-4 font-semibold text-espresso-900">{p.name}</td>
+                  <td className="px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <div className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
+                        {p.image ? (
+                          <Image src={p.image} alt={p.name} fill sizes="44px" className="object-cover" unoptimized={isUnoptimizedImage(p.image)} />
+                        ) : (
+                          <CupIcon className="h-5 w-5" />
+                        )}
+                      </div>
+                      <span className="font-semibold text-espresso-900">{p.name}</span>
+                    </div>
+                  </td>
                   <td className="px-5 py-4 text-muted-foreground">
                     {categoryById.get(p.categoryId)?.name ?? p.categoryId}
                   </td>
@@ -240,10 +256,48 @@ function ProductModal({
   const [form, setForm] = useState<FormState>(() => (editing ? formFromProduct(editing) : EMPTY_FORM));
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [uploadInfo, setUploadInfo] = useState("");
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const categoryOptions = [...listCategories()].sort(
     (a, b) => Number(b.active) - Number(a.active) || a.sortOrder - b.sortOrder,
   );
+
+  const handleFile = async (file: File) => {
+    setUploadError("");
+    setUploading(true);
+    try {
+      const res = await compressImageFile(file);
+      setForm((prev) => ({ ...prev, image: res.dataUrl }));
+      setUploadInfo(`${res.format === "webp" ? "WebP" : "JPEG"} · ${formatBytes(res.sizeBytes)}`);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Failed to process image.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void handleFile(file);
+    }
+  };
 
   const submit = async () => {
     const name = form.name.trim();
@@ -274,11 +328,27 @@ function ProductModal({
         label: v.label.trim(),
         price: Math.max(0, Number(v.price) || 0),
       }));
-    const payload = { name, categoryId: form.categoryId, price, variants, addOns };
+    const image = form.image.trim();
+    const payload = {
+      name,
+      categoryId: form.categoryId,
+      price,
+      variants,
+      addOns,
+    };
 
     setSaving(true);
     setFormError("");
-    const res = editing ? await updateProduct(editing.id, { ...payload, active: form.active }) : createProduct(payload);
+    const res = editing
+      ? await updateProduct(editing.id, {
+          ...payload,
+          image: image || null,
+          active: form.active,
+        })
+      : createProduct({
+          ...payload,
+          image: image || undefined,
+        });
     setSaving(false);
     if (!res.ok) {
       setFormError(res.error);
@@ -303,6 +373,107 @@ function ProductModal({
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             placeholder="Espresso"
           />
+        </Field>
+
+        <Field label="Product Photo" htmlFor="product-image" error={uploadError}>
+          <div className="space-y-3">
+            <div
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={cn(
+                "relative flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed p-4 transition-colors sm:flex-row",
+                isDragging
+                  ? "border-caramel-500 bg-caramel-50/50"
+                  : "border-border bg-cream-50/40 hover:bg-cream-50",
+              )}
+            >
+              <input
+                ref={fileInputRef}
+                type="file"
+                id="product-image-file"
+                data-testid="product-image-file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                disabled={uploading}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void handleFile(file);
+                  e.target.value = "";
+                }}
+              />
+
+              <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
+                {form.image.trim() ? (
+                  <Image
+                    src={form.image.trim()}
+                    alt="Preview"
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                    unoptimized={isUnoptimizedImage(form.image.trim())}
+                  />
+                ) : (
+                  <CupIcon className="h-6 w-6" />
+                )}
+              </div>
+
+              <div className="flex-1 text-center sm:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploading ? "Compressing..." : "Upload photo"}
+                  </Button>
+
+                  {form.image.trim() && (
+                    <Button
+                      type="button"
+                      variant="soft"
+                      size="sm"
+                      onClick={() => {
+                        setForm({ ...form, image: "" });
+                        setUploadInfo("");
+                        setUploadError("");
+                      }}
+                    >
+                      <TrashIcon className="h-3.5 w-3.5" />
+                      Remove photo
+                    </Button>
+                  )}
+
+                  {uploadInfo && (
+                    <span className="rounded-full bg-caramel-100 px-2.5 py-0.5 text-xs font-semibold text-caramel-800">
+                      {uploadInfo}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Drag & drop PNG, JPEG, or WebP, or click to upload
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="product-image" className="text-xs font-medium text-muted-foreground">
+                Or enter image URL / static path
+              </label>
+              <Input
+                id="product-image"
+                value={form.image}
+                onChange={(e) => {
+                  setForm({ ...form, image: e.target.value });
+                  setUploadInfo("");
+                }}
+                placeholder="/images/menu/espresso.png or https://..."
+                className="mt-1"
+              />
+            </div>
+          </div>
         </Field>
 
         <div className="grid gap-5 sm:grid-cols-2">

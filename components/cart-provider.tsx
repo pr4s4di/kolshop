@@ -20,6 +20,7 @@ export type CartLine = {
   variantId?: string;
   variantLabel?: string;
   price: number;
+  image?: string;
   qty: number;
   note?: string;
 };
@@ -50,6 +51,7 @@ export function isValidCartLine(v: unknown): v is CartLine {
     l.qty > 0 &&
     (l.variantId === undefined || typeof l.variantId === "string") &&
     (l.variantLabel === undefined || typeof l.variantLabel === "string") &&
+    (l.image === undefined || typeof l.image === "string") &&
     (l.note === undefined || typeof l.note === "string")
   );
 }
@@ -81,6 +83,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const existing = next.find((l) => l.key === key);
     if (existing) {
       existing.qty += 1;
+      if (!existing.image && product.image) {
+        existing.image = product.image;
+      }
     } else {
       next.push({
         key,
@@ -89,6 +94,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         variantId: variant?.id,
         variantLabel: variant?.label,
         price: product.price,
+        image: product.image,
         qty: 1,
       });
     }

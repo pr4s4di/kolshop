@@ -19,12 +19,18 @@ test("first visit seeds the menu without visiting the admin", async ({ page }) =
   const state = await page.evaluate(() => {
     const raw = localStorage.getItem("kolshop.db.products") ?? "[]";
     try {
-      return { count: JSON.parse(raw).length, keys: Object.keys(localStorage) };
+      const products = JSON.parse(raw);
+      return {
+        count: products.length,
+        hasImages: Array.isArray(products) && products.every((p: { image?: string }) => typeof p.image === "string" && p.image.length > 0),
+        keys: Object.keys(localStorage),
+      };
     } catch {
-      return { count: 0, keys: [] };
+      return { count: 0, hasImages: false, keys: [] };
     }
   });
   expect(state.count).toBe(12);
+  expect(state.hasImages).toBe(true);
   expect(state.keys).toEqual(
     expect.arrayContaining([
       "kolshop.db.users",

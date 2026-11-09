@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import type { Product } from "@/lib/products";
 import { formatIDR } from "@/lib/format";
+import { isUnoptimizedImage } from "@/lib/image";
 import { useCart } from "@/components/cart-provider";
 import { useLocale } from "@/lib/i18n";
 import { CheckIcon, CupIcon } from "@/components/icons";
@@ -26,11 +28,24 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="card card-hover group flex flex-col overflow-hidden">
       <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-gradient-to-br from-cream-100 via-cream-50 to-espresso-200/60">
-        <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/40 blur-md transition-transform duration-500 group-hover:scale-125" />
-        <CupIcon className="h-20 w-20 text-espresso-400/70 transition-transform duration-500 group-hover:scale-110" />
-        <span className="absolute bottom-2.5 right-3 rounded-full bg-white/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-espresso-500">
-          {dict.productCard.photoSoon}
-        </span>
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            unoptimized={isUnoptimizedImage(product.image)}
+          />
+        ) : (
+          <>
+            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/40 blur-md transition-transform duration-500 group-hover:scale-125" />
+            <CupIcon className="h-20 w-20 text-espresso-400/70 transition-transform duration-500 group-hover:scale-110" />
+            <span className="absolute bottom-2.5 right-3 rounded-full bg-white/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-espresso-500">
+              {dict.productCard.photoSoon}
+            </span>
+          </>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">

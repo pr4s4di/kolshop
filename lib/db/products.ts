@@ -59,6 +59,7 @@ function normalizeProduct(v: unknown): Product | null {
     price: typeof p.price === "number" && Number.isFinite(p.price) ? p.price : 0,
     variants,
     addOns,
+    image: typeof p.image === "string" && p.image ? p.image : undefined,
     active: typeof p.active === "boolean" ? p.active : true,
     createdAt: typeof p.createdAt === "string" ? p.createdAt : FALLBACK_DATE,
     updatedAt: typeof p.updatedAt === "string" ? p.updatedAt : FALLBACK_DATE,
@@ -98,6 +99,7 @@ export function createProduct(input: {
   price: number;
   variants: ProductVariant[];
   addOns: AddOn[];
+  image?: string;
 }): Result<Product> {
   const name = input.name.trim();
   if (!name) return { ok: false, error: "product name is required" };
@@ -114,6 +116,7 @@ export function createProduct(input: {
     price: input.price,
     variants: input.variants.map((v) => ({ ...v, label: v.label.trim() })),
     addOns: [...input.addOns],
+    image: input.image,
     active: true,
     createdAt: now,
     updatedAt: now,
@@ -139,6 +142,7 @@ export function updateProduct(
     price?: number;
     variants?: ProductVariant[];
     addOns?: AddOn[];
+    image?: string | null;
     active?: boolean;
   },
 ): Result<Product> {
@@ -165,6 +169,7 @@ export function updateProduct(
       ? patch.variants.map((v) => ({ ...v, label: v.label.trim() }))
       : current.variants,
     addOns: patch.addOns ?? current.addOns,
+    image: patch.image !== undefined ? (patch.image || undefined) : current.image,
     active: patch.active ?? current.active,
     updatedAt: new Date().toISOString(),
   };

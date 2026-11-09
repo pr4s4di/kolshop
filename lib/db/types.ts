@@ -30,6 +30,7 @@ export interface ProductVariant { id: string; label: string; price: number }
 export interface Product {
   id: string; name: string; categoryId: string;
   price: number; variants: ProductVariant[]; addOns: AddOn[];
+  image?: string;
   active: boolean; createdAt: string; updatedAt: string;
 }
 export type PaymentMethod = "cash" | "card" | "qris";

@@ -62,11 +62,28 @@ export async function initDb(): Promise<void> {
       price: p.price,
       variants: p.variants.map((v) => ({ ...v, price: 0 })),
       addOns: p.id === "mineral-water" ? [] : DEFAULT_ADDONS.map((a) => ({ ...a })),
+      image: p.image,
       active: true,
       createdAt: now,
       updatedAt: now,
     }));
     productsStore.write(seeded);
+  } else {
+    // Backfill images for existing default products if missing from earlier storage
+    const currentProducts = productsStore.getSnapshot();
+    const defaultImageMap = new Map(PRODUCTS.map((p) => [p.id, p.image]));
+    let modified = false;
+    const updated = currentProducts.map((p) => {
+      const defaultImage = defaultImageMap.get(p.id);
+      if (!p.image && defaultImage) {
+        modified = true;
+        return { ...p, image: defaultImage };
+      }
+      return p;
+    });
+    if (modified) {
+      productsStore.write(updated);
+    }
   }
 
   if (!hasPersistedSettings()) {

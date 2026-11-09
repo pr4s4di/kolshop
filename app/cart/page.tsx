@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "@/components/cart-provider";
 import { formatIDR } from "@/lib/format";
+import { isUnoptimizedImage } from "@/lib/image";
 import { useLocale, interpolate } from "@/lib/i18n";
 import { ArrowRightIcon, CartIcon, CupIcon, MinusIcon, PlusIcon, TrashIcon } from "@/components/icons";
 import { Button, Card, EmptyState, Input } from "@/components/ui";
@@ -39,8 +41,19 @@ export default function CartPage() {
         <ul className="flex-1 divide-y divide-espresso-100">
           {lines.map((line) => (
             <li key={line.key} className="flex items-center gap-4 py-5">
-              <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
-                <CupIcon className="h-8 w-8" />
+              <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
+                {line.image ? (
+                  <Image
+                    src={line.image}
+                    alt={line.name}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                    unoptimized={isUnoptimizedImage(line.image)}
+                  />
+                ) : (
+                  <CupIcon className="h-8 w-8" />
+                )}
               </div>
 
               <div className="min-w-0 flex-1">

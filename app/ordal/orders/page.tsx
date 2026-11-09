@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Button, Card, EmptyState, cn } from "@/components/ui";
 import { ReceiptIcon, PlusIcon, XIcon, MapPinIcon, ClockIcon, ScooterIcon, StoreIcon } from "@/components/icons";
 import {
   FULFILLMENT_LABEL,
-  Modal,
   NoAccess,
   PAYMENT_LABEL,
   STATUS_LABEL,
-  STATUS_BADGE,
   StatusBadge,
   formatDateTime,
   useCurrentUser,
@@ -20,7 +18,6 @@ import {
   hasCapability,
   listTransactions,
   updateTransactionStatus,
-  type Transaction,
   type TransactionStatus,
 } from "@/lib/db";
 import { formatIDR } from "@/lib/format";
@@ -186,7 +183,7 @@ export default function ActiveOrdersPage() {
                                   {item.addOns.map((a) => `${a.label} +${formatIDR(a.price)}`).join(", ")}
                                 </p>
                               )}
-                              {item.note && <p className="mt-1 text-xs italic text-muted-foreground">"{item.note}"</p>}
+                              {item.note && <p className="mt-1 text-xs italic text-muted-foreground">&quot;{item.note}&quot;</p>}
                             </div>
                             <p className="font-semibold text-espresso-900">
                               {formatIDR(
