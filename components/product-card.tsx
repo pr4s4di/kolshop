@@ -93,6 +93,9 @@ export function ProductCard({ product }: { product: Product }) {
             dict.productCard.addToCart
           )}
         </button>
+        <p className="sr-only" role="status">
+          {added ? `${product.name} — ${dict.productCard.added}` : ""}
+        </p>
       </div>
     </article>
   );

@@ -173,12 +173,11 @@ export default function OrderStatusPage() {
                     aria-hidden
                     className="absolute left-[1.375rem] top-14 bottom-10 w-px bg-espresso-200"
                   />
-                  <ol
-                    className="space-y-8"
-                    role="status"
-                    aria-live="polite"
-                    aria-label={dict.orderStatus.timelineAria}
-                  >
+                  <div role="status" aria-live="polite" aria-atomic="false">
+                    <ol
+                      className="space-y-8"
+                      aria-label={dict.orderStatus.timelineAria}
+                    >
                     {(() => {
                       const stepStatus = getStepStatus(transaction.status, transaction.statusHistory);
                       const stepData = [
@@ -223,11 +222,12 @@ export default function OrderStatusPage() {
                         );
                       });
                     })()}
-                  </ol>
+                    </ol>
+                  </div>
                 </div>
 
                 {transaction.status === "cancelled" && (
-                  <div className="mt-10 rounded-2xl bg-error/10 px-5 py-4 text-sm font-medium text-error">
+                  <div className="mt-10 rounded-2xl bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive">
                     {locale === "id" ? "Pesanan ini telah dibatalkan." : "This order has been cancelled."}
                   </div>
                 )}

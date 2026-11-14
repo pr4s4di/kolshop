@@ -17,12 +17,13 @@ export default function CartPage() {
     return (
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
         <EmptyState
+          headingLevel={1}
           icon={<CartIcon className="h-9 w-9" />}
           title={dict.cart.empty.title}
           body={dict.cart.empty.body}
           action={
-            <Link href="/">
-              <Button size="lg">{dict.cart.browseMenu}</Button>
+            <Link href="/" className="btn btn-primary btn-lg">
+              {dict.cart.browseMenu}
             </Link>
           }
         />

@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Next 16 expects this at the top level (it is no longer an `experimental` key).
+  allowedDevOrigins: [
+    "*.koun-technology.com",
+    "localhost:3000",
+    "localhost:3001",
+  ],
   headers: async () => [
     {
       source: "/:path*",

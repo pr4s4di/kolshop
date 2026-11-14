@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import type { ReactNode, SVGProps } from "react";
 import { getSession, getUsers, type Session, type TransactionStatus, type User } from "@/lib/db";
 import { EmptyState, cn } from "@/components/ui";
@@ -259,66 +259,88 @@ export function Modal({
   children: ReactNode;
   className?: string;
 }) {
-  const panelRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef(onClose);
+  const titleId = useId();
 
+  // Keep the latest handler available without re-running the open effect.
   useEffect(() => {
-    const previouslyFocused = document.activeElement;
-    panelRef.current?.focus();
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const panel = panelRef.current;
-      if (!panel) return;
-      const focusables = Array.from(
-        panel.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((el) => el.offsetParent !== null);
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus();
-    };
+    closeRef.current = onClose;
   }, [onClose]);
 
+  // Open as a real modal: the browser provides the top layer, an inert page,
+  // focus containment and focus restoration. Dismissal is handled explicitly
+  // because some engines dispatch `cancel`/`closedby` light-dismiss without a
+  // matching `close` event, which would leave the dialog mounted but shut.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+
+    const dismiss = () => {
+      if (dialog.open) dialog.close();
+      closeRef.current();
+    };
+
+    const isOutside = (event: PointerEvent) => {
+      // Measure the card, not the <dialog>: the dialog also matches its own
+      // transparent gutter, which should light-dismiss like the backdrop does.
+      const panel = (dialog.firstElementChild as HTMLElement | null) ?? dialog;
+      const rect = panel.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onCancel = (event: Event) => {
+      event.preventDefault();
+      dismiss();
+    };
+    const onClose = () => closeRef.current();
+    const onPointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      // Press and release both outside, so a text-selection drag cannot dismiss.
+      if (pressedOutside && isOutside(event)) dismiss();
+    };
+
+    dialog.addEventListener("cancel", onCancel);
+    dialog.addEventListener("close", onClose);
+    dialog.addEventListener("pointerdown", onPointerDown);
+    dialog.addEventListener("pointerup", onPointerUp);
+    return () => {
+      dialog.removeEventListener("cancel", onCancel);
+      dialog.removeEventListener("close", onClose);
+      dialog.removeEventListener("pointerdown", onPointerDown);
+      dialog.removeEventListener("pointerup", onPointerUp);
+    };
+  }, []);
+
+  const closeDialog = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    onClose();
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label="Close dialog"
-        onClick={onClose}
-        className="absolute inset-0 cursor-pointer bg-espresso-900/50 backdrop-blur-sm"
-      />
-      <div
-        ref={panelRef}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={cn("card relative max-h-[85vh] w-full max-w-2xl overflow-y-auto p-6 outline-none sm:p-8", className)}
-      >
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      className="modal-dialog"
+    >
+      <div className={cn("card relative mx-auto max-h-[85vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8", className)}>
         <div className="mb-6 flex items-start justify-between gap-4">
-          <h2 className="font-display text-2xl font-semibold text-espresso-900">{title}</h2>
+          <h2 id={titleId} className="font-display text-2xl font-semibold text-espresso-900">
+            {title}
+          </h2>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeDialog}
             aria-label="Close"
             className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-espresso-200 text-espresso-700 transition-colors hover:border-espresso-400 hover:bg-cream-50"
           >
@@ -327,7 +349,7 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </dialog>
   );
 }
 

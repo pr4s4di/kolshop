@@ -34,6 +34,8 @@ export type Dictionary = {
     openHours: string;
     menuHeading: string;
     menuCount: string;
+    allCategories: string;
+    loadingMenu: string;
   };
   cart: {
     empty: { title: string; body: string };
@@ -169,6 +171,8 @@ const en: Dictionary = {
     openHours: "Open 09:00 – 21:00",
     menuHeading: "Our Menu",
     menuCount: "{count} drinks on the menu",
+    allCategories: "All",
+    loadingMenu: "Brewing the menu…",
   },
   cart: {
     empty: {
@@ -315,6 +319,8 @@ const id: Dictionary = {
     openHours: "Buka 09:00 – 21:00",
     menuHeading: "Menu Kami",
     menuCount: "{count} minuman di menu",
+    allCategories: "Semua",
+    loadingMenu: "Menyeduh menu…",
   },
   cart: {
     empty: {
