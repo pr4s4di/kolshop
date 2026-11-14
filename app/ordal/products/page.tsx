@@ -116,7 +116,7 @@ export default function ProductsPage() {
         </Card>
       ) : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="responsive-table w-full text-sm md:min-w-[760px]">
             <thead>
               <tr className="border-b border-border text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">
                 <th className="px-5 py-3.5">Product</th>
@@ -131,7 +131,7 @@ export default function ProductsPage() {
             <tbody className="divide-y divide-border">
               {products.map((p) => (
                 <tr key={p.id} className="transition-colors hover:bg-cream-50">
-                  <td className="px-5 py-4">
+                  <td data-label="Name" className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
                         {p.image ? (
@@ -143,11 +143,11 @@ export default function ProductsPage() {
                       <span className="font-semibold text-espresso-900">{p.name}</span>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-muted-foreground">
+                  <td data-label="Category" className="px-5 py-4 text-muted-foreground">
                     {categoryById.get(p.categoryId)?.name ?? p.categoryId}
                   </td>
-                  <td className="px-5 py-4 font-medium">{formatIDR(p.price)}</td>
-                  <td className="px-5 py-4">
+                  <td data-label="Price" className="px-5 py-4 font-medium">{formatIDR(p.price)}</td>
+                  <td data-label="Variants" className="px-5 py-4">
                     <div className="flex flex-wrap gap-1.5">
                       {p.variants.length === 0 ? (
                         <span className="text-muted-foreground">—</span>
@@ -164,7 +164,7 @@ export default function ProductsPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-5 py-4">
+                  <td data-label="Add-ons" className="px-5 py-4">
                     <div className="flex flex-wrap gap-1.5">
                       {p.addOns.length === 0 ? (
                         <span className="text-muted-foreground">—</span>
@@ -180,7 +180,7 @@ export default function ProductsPage() {
                       )}
                     </div>
                   </td>
-                  <td className="px-5 py-4">
+                  <td data-label="Status" className="px-5 py-4">
                     <span
                       className={
                         p.active
@@ -191,7 +191,7 @@ export default function ProductsPage() {
                       {p.active ? "Active" : "Inactive"}
                     </span>
                   </td>
-                  <td className="px-5 py-4">
+                  <td data-label="Actions" className="px-5 py-4">
                     <div className="flex justify-end gap-2">
                       <Button variant="secondary" size="sm" onClick={() => setModal({ mode: "edit", product: p })}>
                         <EditIcon className="h-4 w-4" />
@@ -720,10 +720,11 @@ function CategoriesModal({ onClose }: { onClose: () => void }) {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              add();
-            }
+            // Enter also confirms an IME composition (CJK input); submitting then
+            // would commit half-composed text. Same for the 229 keyCode some IMEs send.
+            if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
+            e.preventDefault();
+            add();
           }}
           placeholder="New category name"
         />

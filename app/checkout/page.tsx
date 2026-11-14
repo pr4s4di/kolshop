@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -40,6 +40,18 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [mapPoint, setMapPoint] = useState<MapPoint | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitAttempt, setSubmitAttempt] = useState(0);
+  const errorKeysRef = useRef<string[]>([]);
+
+  // After a rejected submit, land the user on the first problem instead of
+  // leaving them at the submit button. Runs post-commit so the error nodes exist.
+  useEffect(() => {
+    if (submitAttempt === 0) return;
+    const first =
+      document.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+      document.getElementById(errorKeysRef.current[0] ?? "");
+    first?.focus();
+  }, [submitAttempt]);
 
   const summary = useMemo(
     () =>
@@ -67,13 +79,22 @@ export default function CheckoutPage() {
           <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
             {dict.checkout.nothingBody}
           </p>
-          <Link href="/" className="mt-7">
-            <Button size="lg">{dict.cart.browseMenu}</Button>
+          <Link href="/" className="btn btn-primary btn-lg mt-7">
+            {dict.cart.browseMenu}
           </Link>
         </div>
       </main>
     );
   }
+
+  const clearError = (key: string) => {
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+  };
 
   const validate = (): boolean => {
     const next: Record<string, string> = {};
@@ -88,12 +109,16 @@ export default function CheckoutPage() {
       if (!mapPoint) next.mapPoint = dict.checkout.errMapPoint;
     }
     setErrors(next);
+    errorKeysRef.current = Object.keys(next);
     return Object.keys(next).length === 0;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
+    if (!validate()) {
+      setSubmitAttempt((n) => n + 1);
+      return;
+    }
 
     const delivery: DeliveryInfo =
       method === "pickup"
@@ -114,7 +139,11 @@ export default function CheckoutPage() {
   const methodCard = (value: Method, icon: React.ReactNode, title: string, subtitle: string) => (
     <button
       type="button"
-      onClick={() => setMethod(value)}
+      onClick={() => {
+        setMethod(value);
+        // Errors belong to the other method's fields; drop them on switch.
+        setErrors({});
+      }}
       aria-pressed={method === value}
       className={cn(
         "flex cursor-pointer items-start gap-3.5 rounded-2xl border p-4 text-left transition-all duration-200",
@@ -145,7 +174,7 @@ export default function CheckoutPage() {
         {dict.checkout.title}
       </h1>
 
-      <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
+      <form onSubmit={handleSubmit} noValidate className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-start">
         <div className="flex-1 space-y-6">
           {/* Delivery method */}
           <section>
@@ -167,18 +196,27 @@ export default function CheckoutPage() {
               <p className="mb-3 text-xs text-muted-foreground">
                 {dict.checkout.pickupHourHint}
               </p>
-              <div className="flex flex-wrap gap-2">
-                {PICKUP_HOURS.map((h) => (
-                  <Chip
-                    key={h}
-                    active={hour === formatHour(h)}
-                    onClick={() => setHour(formatHour(h))}
-                  >
-                    {formatHour(h)}
-                  </Chip>
-                ))}
+              <div id="hour" tabIndex={-1} className="outline-none">
+                <div className="flex flex-wrap gap-2">
+                  {PICKUP_HOURS.map((h) => (
+                    <Chip
+                      key={h}
+                      active={hour === formatHour(h)}
+                      onClick={() => {
+                        setHour(formatHour(h));
+                        clearError("hour");
+                      }}
+                    >
+                      {formatHour(h)}
+                    </Chip>
+                  ))}
+                </div>
+                {errors.hour && (
+                  <p className="field-error" id="hour-error" role="alert">
+                    {errors.hour}
+                  </p>
+                )}
               </div>
-              {errors.hour && <p className="field-error">{errors.hour}</p>}
             </section>
           )}
 
@@ -195,8 +233,12 @@ export default function CheckoutPage() {
                     id="recipient"
                     type="text"
                     autoComplete="name"
+                    required
                     value={recipient}
-                    onChange={(e) => setRecipient(e.target.value)}
+                    onChange={(e) => {
+                      setRecipient(e.target.value);
+                      clearError("recipient");
+                    }}
                     placeholder={dict.checkout.recipientPlaceholder}
                     invalid={!!errors.recipient}
                   />
@@ -206,8 +248,12 @@ export default function CheckoutPage() {
                     id="phone"
                     type="tel"
                     autoComplete="tel"
+                    required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      clearError("phone");
+                    }}
                     placeholder={dict.checkout.phonePlaceholder}
                     invalid={!!errors.phone}
                   />
@@ -219,8 +265,12 @@ export default function CheckoutPage() {
                   id="email"
                   type="email"
                   autoComplete="email"
+                  required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    clearError("email");
+                  }}
                   placeholder={dict.checkout.emailPlaceholder}
                   invalid={!!errors.email}
                 />
@@ -230,22 +280,33 @@ export default function CheckoutPage() {
                 <Textarea
                   id="address"
                   autoComplete="street-address"
+                  required
+                  minLength={10}
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  onChange={(e) => {
+                    setAddress(e.target.value);
+                    clearError("address");
+                  }}
                   rows={3}
                   placeholder={dict.checkout.addressPlaceholder}
                   invalid={!!errors.address}
                 />
               </Field>
 
-              <div>
+              <div id="mapPoint" tabIndex={-1} className="outline-none">
                 <span className="field-label">{dict.checkout.mapPoint}</span>
                 <p className="-mt-1 mb-3 text-xs text-muted-foreground">
                   {dict.checkout.mapPointHint}
                 </p>
-                <MapPicker point={mapPoint} onChange={setMapPoint} />
+                <MapPicker
+                  point={mapPoint}
+                  onChange={(point) => {
+                    setMapPoint(point);
+                    clearError("mapPoint");
+                  }}
+                />
                 {errors.mapPoint && (
-                  <p className="field-error">
+                  <p className="field-error" id="mapPoint-error" role="alert">
                     <MapPinIcon className="h-3.5 w-3.5" />
                     {errors.mapPoint}
                   </p>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-provider";
 import { formatIDR } from "@/lib/format";
@@ -14,7 +13,7 @@ import {
   type ConfirmedOrder,
 } from "@/lib/order";
 import { createCustomerOrder } from "@/lib/db/transactions";
-import { ArrowLeftIcon, BankIcon, CardIcon, WalletIcon } from "@/components/icons";
+import { BankIcon, CardIcon, WalletIcon } from "@/components/icons";
 import { Button, Card, cn } from "@/components/ui";
 
 const METHODS = [
@@ -36,23 +35,10 @@ export default function PaymentPage() {
   }, [draft, processing, router]);
 
   if (!draft) {
-    return (
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
-        <div className="flex flex-col items-center px-4 py-20 text-center">
-          <div className="grid h-20 w-20 place-items-center rounded-full bg-cream-100">
-            <CardIcon className="h-9 w-9 text-espresso-500" />
-          </div>
-          <h1 className="mt-5 font-display text-2xl font-semibold text-espresso-900">
-            {dict.payment.nothingTitle}
-          </h1>
-          <Link href="/checkout" className="mt-7">
-            <Button size="lg" variant="secondary">
-              <ArrowLeftIcon className="h-4 w-4" /> {dict.payment.backToCheckout}
-            </Button>
-          </Link>
-        </div>
-      </main>
-    );
+    // No draft means the checkout above is incomplete (or already paid): the
+    // effect redirects to /checkout. Render nothing rather than flashing the
+    // "nothing to pay" card for a frame on the way out.
+    return null;
   }
 
   const handlePay = () => {

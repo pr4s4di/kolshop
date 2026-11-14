@@ -252,3 +252,97 @@
 .dark .text-white {
   color: var(--color-accent-foreground);
 }
+
+/* ------------------------------------------------------------------ */
+/* Native modal dialog (admin). The browser owns focus, the inert page, */
+/* Esc / back-gesture dismissal and, where supported, light dismiss.    */
+/* ------------------------------------------------------------------ */
+dialog.modal-dialog {
+  width: min(calc(100% - 2rem), 48rem);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  color: inherit;
+}
+
+/* Stop scroll gestures from chaining to the page behind the modal. */
+dialog.modal-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.modal-dialog::backdrop {
+  background: rgb(42 26 18 / 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* ------------------------------------------------------------------ */
+/* Admin tables: below md each row becomes a labelled card, so the      */
+/* row actions stay on screen instead of hiding behind a scrollbar.     */
+/* ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  table.responsive-table,
+  table.responsive-table tbody,
+  table.responsive-table tr,
+  table.responsive-table td {
+    display: block;
+    width: 100%;
+  }
+  table.responsive-table {
+    min-width: 0;
+  }
+  table.responsive-table thead {
+    display: none;
+  }
+  table.responsive-table tr {
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+  table.responsive-table tr:last-child {
+    border-bottom: 0;
+  }
+  table.responsive-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0.25rem;
+    text-align: right;
+  }
+  table.responsive-table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    padding-top: 0.15rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+  table.responsive-table td[data-label="Actions"] > div {
+    justify-content: flex-end;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Respect the OS "reduce motion" setting for scroll + animations.      */
+/* ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

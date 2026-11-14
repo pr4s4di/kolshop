@@ -91,7 +91,7 @@ test.describe("Menu images end-to-end verification", () => {
     await espressoRow.getByRole("button", { name: "Edit" }).click();
 
     await expect(page.getByRole("heading", { name: "Edit Espresso" })).toBeVisible();
-    const modalImg = page.locator('div[role="dialog"] img[alt="Preview"]');
+    const modalImg = page.locator('dialog img[alt="Preview"]');
     await expect(modalImg).toBeVisible();
     await expect(modalImg).toHaveAttribute("src", /espresso\.png/i);
 

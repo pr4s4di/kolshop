@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, useState } from "react";
+import { useSyncExternalStore, useEffect, useState } from "react";
 import { ProductCard } from "@/components/product-card";
 import { BeanIcon, ClockIcon, SteamIcon } from "@/components/icons";
 import { useLocale } from "@/lib/i18n";
@@ -28,9 +28,22 @@ function sortCategories(categories: Category[]): Category[] {
   );
 }
 
+const subscribeToNothing = () => () => {};
+
 export default function Home() {
   const { dict } = useLocale();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
+  // The client DB seeds after the first paint. Hold a skeleton until it lands,
+  // but never indefinitely — an admin may legitimately empty the menu.
+  const [seedSettled, setSeedSettled] = useState(false);
+  // Hydration guard: the server renders with empty stores, so the first client
+  // render must match it before the localStorage snapshot is applied.
+  const mounted = useSyncExternalStore(subscribeToNothing, () => true, () => false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSeedSettled(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Subscribe to the client DB stores so the grid populates (and updates) when
   // seeding writes to localStorage — even if this page mounted before seed ran.
@@ -45,6 +58,8 @@ export default function Home() {
   const filteredProducts = selectedCategoryId === "all"
     ? products
     : products.filter((p) => p.category === categories.find((c) => c.id === selectedCategoryId)?.name);
+
+  const loading = !mounted || (dbProducts.length === 0 && dbCategories.length === 0 && !seedSettled);
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16">
@@ -70,7 +85,7 @@ export default function Home() {
           {dict.home.menuHeading}
         </h2>
         <p className="text-xs font-medium text-muted-foreground">
-          {dict.home.menuCount.replace("{count}", String(filteredProducts.length))}
+          {loading ? dict.home.loadingMenu : dict.home.menuCount.replace("{count}", String(filteredProducts.length))}
         </p>
       </div>
 
@@ -85,28 +100,40 @@ export default function Home() {
           )}
           aria-pressed={selectedCategoryId === "all"}
         >
-          All
+          {dict.home.allCategories}
         </button>
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            onClick={() => setSelectedCategoryId(category.id)}
-            className={cn(
-              "chip text-sm",
-              selectedCategoryId === category.id ? "chip-active" : "chip-idle",
-            )}
-            aria-pressed={selectedCategoryId === category.id}
-          >
-            {category.name}
-          </button>
-        ))}
+        {!loading &&
+          categories.map((category) => (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => setSelectedCategoryId(category.id)}
+              className={cn(
+                "chip text-sm",
+                selectedCategoryId === category.id ? "chip-active" : "chip-idle",
+              )}
+              aria-pressed={selectedCategoryId === category.id}
+            >
+              {category.name}
+            </button>
+          ))}
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredProducts.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
+        {loading
+          ? Array.from({ length: 6 }, (_, i) => (
+              <div key={i} aria-hidden="true" className="card overflow-hidden">
+                <div className="aspect-[4/3] animate-pulse bg-cream-100" />
+                <div className="space-y-3 p-5">
+                  <div className="h-4 w-1/2 animate-pulse rounded-full bg-cream-100" />
+                  <div className="h-3 w-1/3 animate-pulse rounded-full bg-cream-100" />
+                  <div className="h-11 w-full animate-pulse rounded-full bg-cream-100" />
+                </div>
+              </div>
+            ))
+          : filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
       </div>
     </main>
   );

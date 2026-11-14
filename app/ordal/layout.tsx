@@ -97,6 +97,7 @@ export default function OrdalLayout({ children }: { children: ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "flex shrink-0 items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors lg:rounded-2xl",
                 isActive(item.href)

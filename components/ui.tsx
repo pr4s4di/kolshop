@@ -1,4 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from "react";
+import { cloneElement, isValidElement } from "react";
+import type { ReactElement } from "react";
 import { XIcon } from "@/components/icons";
 
 export function cn(...parts: Array<string | false | null | undefined>): string {
@@ -31,14 +33,27 @@ export function Field({
   error?: string;
   children: ReactNode;
 }) {
+  const errorId = error && htmlFor ? `${htmlFor}-error` : undefined;
+  // Keep the error message programmatically tied to its control, and expose the
+  // invalid state so assistive tech hears it when the field receives focus.
+  const control = isValidElement(children)
+    ? cloneElement(
+        children as ReactElement<{ "aria-invalid"?: boolean; "aria-describedby"?: string }>,
+        {
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": errorId,
+        },
+      )
+    : children;
+
   return (
     <div>
       <label htmlFor={htmlFor} className="field-label">
         {label}
       </label>
-      {children}
+      {control}
       {error ? (
-        <p className="field-error" role="alert">
+        <p className="field-error" id={errorId}>
           <XIcon className="h-3.5 w-3.5" />
           {error}
         </p>
@@ -94,18 +109,21 @@ export function EmptyState({
   title,
   body,
   action,
+  headingLevel = 2,
 }: {
   icon: ReactNode;
   title: string;
   body: string;
   action?: ReactNode;
+  headingLevel?: 1 | 2;
 }) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
     <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
       <div className="grid h-20 w-20 place-items-center rounded-full bg-cream-100 text-espresso-500">
         {icon}
       </div>
-      <h2 className="mt-5 font-display text-2xl font-semibold text-espresso-900">{title}</h2>
+      <Heading className="mt-5 font-display text-2xl font-semibold text-espresso-900">{title}</Heading>
       <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">{body}</p>
       {action && <div className="mt-7">{action}</div>}
     </div>

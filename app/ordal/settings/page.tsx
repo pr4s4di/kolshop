@@ -60,7 +60,7 @@ export default function SettingsPage() {
         </p>
       )}
       {success && (
-        <p className="rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-sm font-medium text-success">
+        <p role="status" className="rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-sm font-medium text-success">
           Settings saved.
         </p>
       )}

@@ -114,7 +114,7 @@ export default function ActiveOrdersPage() {
       </header>
 
       {error && (
-        <div className="rounded-2xl bg-error/10 border border-error/20 px-4 py-3 text-sm text-error" role="alert">
+        <div className="rounded-2xl bg-destructive/10 border border-destructive/20 px-4 py-3 text-sm text-destructive" role="alert">
           {error}
         </div>
       )}
