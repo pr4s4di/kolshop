@@ -33,7 +33,7 @@ function ErrorFallback() {
   const { dict } = useLocale();
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-1 flex-col items-center justify-center px-4 text-center">
-      <h1 className="font-display text-2xl font-semibold text-espresso-900">
+      <h1 className="font-display text-2xl font-semibold text-foreground">
         {dict.errorBoundary.title}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">

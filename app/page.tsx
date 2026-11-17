@@ -4,7 +4,9 @@ import { useSyncExternalStore, useEffect, useState } from "react";
 import { ProductCard } from "@/components/product-card";
 import { BeanIcon, ClockIcon, SteamIcon } from "@/components/icons";
 import { useLocale } from "@/lib/i18n";
-import { cn } from "@/components/ui";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { productsStore } from "@/lib/db/products";
 import { categoriesStore } from "@/lib/db/categories";
 import type { Product as DbProduct, Category } from "@/lib/db/types";
@@ -64,24 +66,24 @@ export default function Home() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16">
       {/* Cozy intro band — keeps the shop immediately visible below */}
-      <section className="relative mt-6 overflow-hidden rounded-[2rem] border border-espresso-200/70 bg-gradient-to-br from-cream-100 via-cream-50 to-espresso-200/50 px-6 py-10 sm:px-10 sm:py-12">
-        <SteamIcon className="absolute top-6 right-8 h-10 w-10 text-espresso-300/50" />
-        <BeanIcon className="absolute right-24 bottom-6 h-8 w-8 text-espresso-300/40" />
-        <p className="section-kicker">{dict.home.brewKicker}</p>
-        <h1 className="mt-2 max-w-md font-display text-4xl font-semibold tracking-tight text-espresso-900 sm:text-5xl">
-          {dict.home.heroTitleGood} <span className="text-caramel-600">{dict.home.heroTitleCozy}</span>
+      <section className="relative mt-6 overflow-hidden rounded-[2rem] border border-border bg-linear-to-br from-muted via-background to-border/60 px-6 py-10 sm:px-10 sm:py-12">
+        <SteamIcon className="absolute top-6 right-8 size-10 text-muted-foreground/25" />
+        <BeanIcon className="absolute right-24 bottom-6 size-8 text-muted-foreground/20" />
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">{dict.home.brewKicker}</p>
+        <h1 className="mt-2 max-w-md font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
+          {dict.home.heroTitleGood} <span className="text-primary">{dict.home.heroTitleCozy}</span>
         </h1>
         <p className="mt-3 max-w-md text-sm leading-6 text-muted-foreground">
           {dict.home.heroBody}
         </p>
-        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-espresso-200/80 bg-white/70 px-4 py-2 text-xs font-semibold text-espresso-800">
-          <ClockIcon className="h-4 w-4 text-caramel-600" />
+        <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 text-xs font-semibold text-foreground">
+          <ClockIcon className="size-4 text-primary" />
           {dict.home.openHours}
         </div>
       </section>
 
-      <div className="mb-6 mt-10 flex items-end justify-between gap-4">
-        <h2 className="font-display text-2xl font-semibold text-espresso-900">
+      <div className="mt-10 mb-6 flex items-end justify-between gap-4">
+        <h2 className="font-display text-2xl font-semibold text-foreground">
           {dict.home.menuHeading}
         </h2>
         <p className="text-xs font-medium text-muted-foreground">
@@ -90,46 +92,40 @@ export default function Home() {
       </div>
 
       {/* Category filter chips */}
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
-        <button
-          type="button"
-          onClick={() => setSelectedCategoryId("all")}
-          className={cn(
-            "chip text-sm",
-            selectedCategoryId === "all" ? "chip-active" : "chip-idle",
-          )}
-          aria-pressed={selectedCategoryId === "all"}
-        >
+      <ToggleGroup
+        value={[selectedCategoryId]}
+        onValueChange={(next) => setSelectedCategoryId(next[0] ?? "all")}
+        spacing={2}
+        variant="outline"
+        aria-label="Filter by category"
+        className="mb-6 flex-wrap"
+      >
+        <ToggleGroupItem value="all" className="rounded-full px-3.5 aria-pressed:bg-primary aria-pressed:text-primary-foreground">
           {dict.home.allCategories}
-        </button>
+        </ToggleGroupItem>
         {!loading &&
           categories.map((category) => (
-            <button
+            <ToggleGroupItem
               key={category.id}
-              type="button"
-              onClick={() => setSelectedCategoryId(category.id)}
-              className={cn(
-                "chip text-sm",
-                selectedCategoryId === category.id ? "chip-active" : "chip-idle",
-              )}
-              aria-pressed={selectedCategoryId === category.id}
+              value={category.id}
+              className="rounded-full px-3.5 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
             >
               {category.name}
-            </button>
+            </ToggleGroupItem>
           ))}
-      </div>
+      </ToggleGroup>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {loading
           ? Array.from({ length: 6 }, (_, i) => (
-              <div key={i} aria-hidden="true" className="card overflow-hidden">
-                <div className="aspect-[4/3] animate-pulse bg-cream-100" />
-                <div className="space-y-3 p-5">
-                  <div className="h-4 w-1/2 animate-pulse rounded-full bg-cream-100" />
-                  <div className="h-3 w-1/3 animate-pulse rounded-full bg-cream-100" />
-                  <div className="h-11 w-full animate-pulse rounded-full bg-cream-100" />
+              <Card key={i} aria-hidden="true" className="gap-3 pt-0">
+                <Skeleton className="aspect-4/3 w-full rounded-none" />
+                <div className="flex flex-col gap-3 px-5">
+                  <Skeleton className="h-4 w-1/2 rounded-full" />
+                  <Skeleton className="h-3 w-1/3 rounded-full" />
+                  <Skeleton className="h-11 w-full rounded-full" />
                 </div>
-              </div>
+              </Card>
             ))
           : filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />

@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import type { ReactNode, SVGProps } from "react";
 import { getSession, getUsers, type Session, type TransactionStatus, type User } from "@/lib/db";
-import { EmptyState, cn } from "@/components/ui";
-import { CupIcon, XIcon } from "@/components/icons";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { cn } from "@/lib/utils";
+import { CupIcon } from "@/components/icons";
 
 /* ------------------------------------------------------------------ */
 /* Session store — wraps db getSession() so components can subscribe   */
@@ -85,10 +88,10 @@ export const STATUS_LABEL: Record<TransactionStatus, string> = {
 };
 
 export const STATUS_BADGE: Record<TransactionStatus, string> = {
-  pending: "border-caramel-500/40 bg-caramel-500/10 text-caramel-700",
-  paid: "border-espresso-500/40 bg-espresso-500/10 text-espresso-700",
-  preparing: "border-caramel-400/40 bg-caramel-400/15 text-caramel-600",
-  ready: "border-espresso-700/40 bg-espresso-700/10 text-espresso-800",
+  pending: "border-border bg-muted text-foreground",
+  paid: "border-primary/30 bg-primary/10 text-primary",
+  preparing: "border-border bg-secondary text-secondary-foreground",
+  ready: "border-primary/40 bg-primary/15 text-primary",
   completed: "border-success/40 bg-success/10 text-success",
   cancelled: "border-destructive/40 bg-destructive/10 text-destructive",
 };
@@ -123,23 +126,18 @@ export const ACTION_LABEL: Record<string, string> = {
 
 export function StatusBadge({ status }: { status: TransactionStatus }) {
   const dotClass = {
-    pending: "bg-caramel-500",
-    paid: "bg-espresso-500",
-    preparing: "bg-caramel-400",
-    ready: "bg-espresso-700",
+    pending: "bg-muted-foreground",
+    paid: "bg-primary",
+    preparing: "bg-primary/60",
+    ready: "bg-primary",
     completed: "bg-success",
     cancelled: "bg-destructive",
   }[status];
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize",
-        STATUS_BADGE[status],
-      )}
-    >
-      <span className={cn("h-1.5 w-1.5 rounded-full", dotClass)} />
+    <Badge variant="outline" className={cn("gap-1.5 capitalize", STATUS_BADGE[status])}>
+      <span className={cn("size-1.5 rounded-full", dotClass)} />
       {STATUS_LABEL[status]}
-    </span>
+    </Badge>
   );
 }
 
@@ -259,107 +257,40 @@ export function Modal({
   children: ReactNode;
   className?: string;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const closeRef = useRef(onClose);
-  const titleId = useId();
-
-  // Keep the latest handler available without re-running the open effect.
-  useEffect(() => {
-    closeRef.current = onClose;
-  }, [onClose]);
-
-  // Open as a real modal: the browser provides the top layer, an inert page,
-  // focus containment and focus restoration. Dismissal is handled explicitly
-  // because some engines dispatch `cancel`/`closedby` light-dismiss without a
-  // matching `close` event, which would leave the dialog mounted but shut.
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (!dialog.open) dialog.showModal();
-
-    const dismiss = () => {
-      if (dialog.open) dialog.close();
-      closeRef.current();
-    };
-
-    const isOutside = (event: PointerEvent) => {
-      // Measure the card, not the <dialog>: the dialog also matches its own
-      // transparent gutter, which should light-dismiss like the backdrop does.
-      const panel = (dialog.firstElementChild as HTMLElement | null) ?? dialog;
-      const rect = panel.getBoundingClientRect();
-      return (
-        event.clientX < rect.left ||
-        event.clientX > rect.right ||
-        event.clientY < rect.top ||
-        event.clientY > rect.bottom
-      );
-    };
-
-    let pressedOutside = false;
-    const onCancel = (event: Event) => {
-      event.preventDefault();
-      dismiss();
-    };
-    const onClose = () => closeRef.current();
-    const onPointerDown = (event: PointerEvent) => {
-      pressedOutside = isOutside(event);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      // Press and release both outside, so a text-selection drag cannot dismiss.
-      if (pressedOutside && isOutside(event)) dismiss();
-    };
-
-    dialog.addEventListener("cancel", onCancel);
-    dialog.addEventListener("close", onClose);
-    dialog.addEventListener("pointerdown", onPointerDown);
-    dialog.addEventListener("pointerup", onPointerUp);
-    return () => {
-      dialog.removeEventListener("cancel", onCancel);
-      dialog.removeEventListener("close", onClose);
-      dialog.removeEventListener("pointerdown", onPointerDown);
-      dialog.removeEventListener("pointerup", onPointerUp);
-    };
-  }, []);
-
-  const closeDialog = () => {
-    const dialog = dialogRef.current;
-    if (dialog?.open) dialog.close();
-    onClose();
-  };
+  // The dialog owns its own max-width from the `sm` breakpoint up, so a caller
+  // asking for a wider panel gets the matching breakpoint width instead.
+  const widthClass = className?.includes("max-w-3xl") ? "sm:max-w-3xl" : "sm:max-w-2xl";
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      className="modal-dialog"
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <div className={cn("card relative mx-auto max-h-[85vh] w-full max-w-2xl overflow-y-auto p-6 sm:p-8", className)}>
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="font-display text-2xl font-semibold text-espresso-900">
-            {title}
-          </h2>
-          <button
-            type="button"
-            onClick={closeDialog}
-            aria-label="Close"
-            className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-espresso-200 text-espresso-700 transition-colors hover:border-espresso-400 hover:bg-cream-50"
-          >
-            <XIcon className="h-5 w-5" />
-          </button>
-        </div>
+      <DialogContent className={cn("max-h-[85vh] overflow-y-auto", widthClass, className)}>
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl font-semibold">{title}</DialogTitle>
+        </DialogHeader>
         {children}
-      </div>
-    </dialog>
+      </DialogContent>
+    </Dialog>
   );
 }
 
 export function NoAccess({ feature }: { feature: string }) {
   return (
-    <EmptyState
-      icon={<LockIcon className="h-9 w-9" />}
-      title="No access"
-      body={`Your account doesn't have permission to manage ${feature}. Ask a Master user to grant you the needed capability.`}
-    />
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <LockIcon />
+        </EmptyMedia>
+        <EmptyTitle>No access</EmptyTitle>
+        <EmptyDescription>
+          {`Your account doesn't have permission to manage ${feature}. Ask a Master user to grant you the needed capability.`}
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 
@@ -367,8 +298,8 @@ export function LoadingScreen() {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-espresso-900 text-cream-50">
-          <CupIcon className="h-6 w-6" />
+        <span className="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground">
+          <CupIcon className="size-6" />
         </span>
         <p className="text-sm text-muted-foreground">Loading admin…</p>
       </div>

@@ -12,10 +12,10 @@ test("home renders the menu", async ({ page }) => {
 
   await expect(page.locator("h1")).toContainText("Kopi enak,");
   await expect(page.getByRole("heading", { name: "Menu Kami" })).toBeVisible();
-  await expect(page.locator("article.card").first()).toBeVisible();
-  await expect(page.locator("article.card")).toHaveCount(12);
+  await expect(page.locator('[data-slot="card"][role="article"]').first()).toBeVisible();
+  await expect(page.locator('[data-slot="card"][role="article"]')).toHaveCount(12);
 
-  const espressoCard = page.locator("article.card").filter({ hasText: "Espresso" });
+  const espressoCard = page.locator('[data-slot="card"][role="article"]').filter({ hasText: "Espresso" });
   await expect(espressoCard.getByRole("img", { name: "Espresso" })).toHaveAttribute("src", /espresso\.png/i);
 });
 
@@ -23,13 +23,13 @@ test("add to cart and view the cart", async ({ page }) => {
   await page.goto("/");
 
   const productName = "Espresso";
-  const card = page.locator("article.card").filter({ hasText: productName });
+  const card = page.locator('[data-slot="card"][role="article"]').filter({ hasText: productName });
 
   await card.getByRole("button", { name: "Tambah ke Keranjang" }).click();
   await expect(card.getByRole("button", { name: "Ditambahkan" })).toBeVisible();
 
   const cartFab = page.getByLabel("Buka keranjang");
-  await expect(cartFab.locator(".badge")).toHaveText("1");
+  await expect(cartFab.locator('[data-slot="badge"]')).toHaveText("1");
 
   await cartFab.click();
   await expect(page).toHaveURL(/\/cart$/);

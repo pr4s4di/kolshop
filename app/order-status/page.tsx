@@ -1,11 +1,19 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Button, Input, cn } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card, CardContent } from "@/components/ui/card";
+import { Field, FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { SectionHeading } from "@/components/section-heading";
 import { useLocale } from "@/lib/i18n";
 import { findTransactionByNumber } from "@/lib/db/transactions";
 import type { TransactionStatus } from "@/lib/db/types";
 import { CheckIcon, ClockIcon, StoreIcon } from "@/components/icons";
+import { cn } from "@/lib/utils";
 const STEPS = [
   {
     id: "accepted",
@@ -110,148 +118,155 @@ export default function OrderStatusPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-16">
-      <div className="card w-full p-8 sm:p-10">
-        <p className="section-kicker">{dict.orderStatus.kicker}</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-espresso-900">
-          {dict.orderStatus.title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {dict.orderStatus.subtitle}
-        </p>
+      <Card className="w-full">
+        <CardContent className="flex flex-col gap-6 py-4">
+          <SectionHeading
+            kicker={dict.orderStatus.kicker}
+            title={dict.orderStatus.title}
+            description={dict.orderStatus.subtitle}
+          />
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-start">
-          <div className="flex-1">
-            <Input
-              value={orderNumber}
-              onChange={(e) => {
-                setOrderNumber(e.target.value);
-                if (error) setError("");
-              }}
-              placeholder={dict.orderStatus.placeholder}
-              invalid={!!error}
-              disabled={phase !== "idle"}
-              aria-label={dict.orderStatus.orderNumberAria}
-              maxLength={32}
-              autoComplete="off"
-            />
-            {error && <p className="field-error">{error}</p>}
-          </div>
-          <Button type="submit" size="lg" disabled={phase !== "idle"} className="sm:mt-0">
-            {dict.orderStatus.trackButton}
-          </Button>
-        </form>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <Field className="flex-1" data-invalid={error ? true : undefined}>
+              <Input
+                value={orderNumber}
+                onChange={(e) => {
+                  setOrderNumber(e.target.value);
+                  if (error) setError("");
+                }}
+                placeholder={dict.orderStatus.placeholder}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "orderNumber-error" : undefined}
+                disabled={phase !== "idle"}
+                aria-label={dict.orderStatus.orderNumberAria}
+                maxLength={32}
+                autoComplete="off"
+              />
+              {error ? <FieldError id="orderNumber-error">{error}</FieldError> : null}
+            </Field>
+            <Button type="submit" size="lg" disabled={phase !== "idle"} className="sm:mt-0">
+              {dict.orderStatus.trackButton}
+            </Button>
+          </form>
 
-        {phase !== "idle" && (
-          <div className="mt-8 border-t border-espresso-100 pt-8">
-            {phase === "loading" && (
-              <div className="flex flex-col items-center gap-3 rounded-2xl bg-cream-100 px-6 py-10 text-center">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-white shadow-sm">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-espresso-300 border-t-espresso-700" />
-                </span>
-                <p className="text-sm font-semibold text-espresso-800">
-                  {dict.orderStatus.loadingTitle.replace("{number}", orderNumber)}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {dict.orderStatus.loadingBody}
-                </p>
+          {phase !== "idle" && (
+            <>
+              <Separator />
+              <div className="flex flex-col gap-8">
+                {phase === "loading" && (
+                  <div className="flex flex-col items-center gap-3 rounded-2xl bg-muted px-6 py-10 text-center">
+                    <span className="grid size-12 place-items-center rounded-full bg-card shadow-sm">
+                      <Spinner className="size-5 text-primary" />
+                    </span>
+                    <p className="text-sm font-semibold text-foreground">
+                      {dict.orderStatus.loadingTitle.replace("{number}", orderNumber)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {dict.orderStatus.loadingBody}
+                    </p>
+                  </div>
+                )}
+
+                {phase === "done" && transaction && (
+                  <>
+                    <div className="inline-flex flex-col items-center gap-1 self-start rounded-full border border-border bg-muted/50 px-6 py-3">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {dict.orderStatus.orderNumberLabel}
+                      </span>
+                      <span className="font-display text-lg font-semibold text-primary">
+                        {orderNumber}
+                      </span>
+                    </div>
+
+                    <div className="relative">
+                      <span
+                        aria-hidden
+                        className="absolute top-14 bottom-10 left-[1.375rem] w-px bg-border"
+                      />
+                      <div role="status" aria-live="polite" aria-atomic="false">
+                        <ol
+                          className="flex flex-col gap-8"
+                          aria-label={dict.orderStatus.timelineAria}
+                        >
+                          {(() => {
+                            const stepStatus = getStepStatus(transaction.status, transaction.statusHistory);
+                            const stepData = [
+                              { id: "accepted", titleKey: "stepAcceptedTitle", bodyKey: "stepAcceptedBody", Icon: CheckIcon, done: stepStatus.accepted.done, at: stepStatus.accepted.at },
+                              { id: "processed", titleKey: "stepProcessedTitle", bodyKey: "stepProcessedBody", Icon: ClockIcon, done: stepStatus.processed.done, at: stepStatus.processed.at },
+                              { id: "ready", titleKey: "stepReadyTitle", bodyKey: "stepReadyBody", Icon: StoreIcon, done: stepStatus.ready.done, at: stepStatus.ready.at },
+                            ] as const;
+                            return stepData.map(({ id, titleKey, bodyKey, Icon, done, at }, i) => {
+                              const isShown = i < revealed;
+                              return (
+                                <li key={id} className="relative flex gap-4">
+                                  <span
+                                    className={cn(
+                                      "grid size-11 shrink-0 place-items-center rounded-full border transition-colors duration-300",
+                                      isShown && done
+                                        ? "border-primary bg-primary text-primary-foreground"
+                                        : isShown && !done
+                                        ? "animate-pulse border-primary/60 bg-primary/60 text-primary-foreground"
+                                        : "border-border bg-card text-muted-foreground/40",
+                                    )}
+                                  >
+                                    <Icon className="size-5" />
+                                  </span>
+                                  <div className="pt-1.5">
+                                    <p
+                                      className={cn(
+                                        "font-semibold transition-colors duration-300",
+                                        isShown && done ? "text-foreground" : isShown && !done ? "text-primary" : "text-muted-foreground",
+                                      )}
+                                    >
+                                      {dict.orderStatus[titleKey]}
+                                    </p>
+                                    <p className="text-sm text-muted-foreground">{dict.orderStatus[bodyKey]}</p>
+                                    {done && at && (
+                                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground">
+                                        <ClockIcon className="size-3.5" />
+                                        {formatTimestamp(at, locale)}
+                                      </p>
+                                    )}
+                                  </div>
+                                </li>
+                              );
+                            });
+                          })()}
+                        </ol>
+                      </div>
+                    </div>
+
+                    {transaction.status === "cancelled" && (
+                      <Alert variant="destructive">
+                        <AlertDescription>
+                          {locale === "id" ? "Pesanan ini telah dibatalkan." : "This order has been cancelled."}
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    {revealed === STEPS.length && transaction.status !== "cancelled" && (
+                      <Alert role="status" className="border-success/40 bg-success/10 text-sm font-medium text-success">
+                        {dict.orderStatus.readyNotice}
+                      </Alert>
+                    )}
+
+                    {revealed === STEPS.length && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        onClick={reset}
+                        className="self-start text-muted-foreground"
+                      >
+                        {dict.orderStatus.checkAnother}
+                      </Button>
+                    )}
+                  </>
+                )}
               </div>
-            )}
-
-            {phase === "done" && transaction && (
-              <>
-                <div className="inline-flex flex-col items-center gap-1 rounded-full border border-espresso-200 bg-cream-50 px-6 py-3">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    {dict.orderStatus.orderNumberLabel}
-                  </span>
-                  <span className="font-display text-lg font-semibold text-caramel-600">
-                    {orderNumber}
-                  </span>
-                </div>
-
-                <div className="relative mt-10">
-                  <span
-                    aria-hidden
-                    className="absolute left-[1.375rem] top-14 bottom-10 w-px bg-espresso-200"
-                  />
-                  <div role="status" aria-live="polite" aria-atomic="false">
-                    <ol
-                      className="space-y-8"
-                      aria-label={dict.orderStatus.timelineAria}
-                    >
-                    {(() => {
-                      const stepStatus = getStepStatus(transaction.status, transaction.statusHistory);
-                      const stepData = [
-                        { id: "accepted", titleKey: "stepAcceptedTitle", bodyKey: "stepAcceptedBody", Icon: CheckIcon, done: stepStatus.accepted.done, at: stepStatus.accepted.at },
-                        { id: "processed", titleKey: "stepProcessedTitle", bodyKey: "stepProcessedBody", Icon: ClockIcon, done: stepStatus.processed.done, at: stepStatus.processed.at },
-                        { id: "ready", titleKey: "stepReadyTitle", bodyKey: "stepReadyBody", Icon: StoreIcon, done: stepStatus.ready.done, at: stepStatus.ready.at },
-                      ] as const;
-                      return stepData.map(({ id, titleKey, bodyKey, Icon, done, at }, i) => {
-                        const isShown = i < revealed;
-                        return (
-                          <li key={id} className="relative flex gap-4">
-                            <span
-                              className={cn(
-                                "grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors duration-300",
-                                isShown && done
-                                  ? "border-espresso-500 bg-espresso-500 text-white"
-                                  : isShown && !done
-                                  ? "border-caramel-500 bg-caramel-500 text-white animate-pulse"
-                                  : "border-espresso-200 bg-white text-espresso-300",
-                              )}
-                            >
-                              <Icon className="h-5 w-5" />
-                            </span>
-                            <div className="pt-1.5">
-                              <p
-                                className={cn(
-                                  "font-semibold transition-colors duration-300",
-                                  isShown && done ? "text-espresso-900" : isShown && !done ? "text-caramel-700" : "text-muted-foreground",
-                                )}
-                              >
-                                {dict.orderStatus[titleKey]}
-                              </p>
-                              <p className="text-sm text-muted-foreground">{dict.orderStatus[bodyKey]}</p>
-                              {done && at && (
-                                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cream-100 px-3 py-1 text-xs font-medium text-espresso-700">
-                                  <ClockIcon className="h-3.5 w-3.5" />
-                                  {formatTimestamp(at, locale)}
-                                </p>
-                              )}
-                            </div>
-                          </li>
-                        );
-                      });
-                    })()}
-                    </ol>
-                  </div>
-                </div>
-
-                {transaction.status === "cancelled" && (
-                  <div className="mt-10 rounded-2xl bg-destructive/10 px-5 py-4 text-sm font-medium text-destructive">
-                    {locale === "id" ? "Pesanan ini telah dibatalkan." : "This order has been cancelled."}
-                  </div>
-                )}
-
-                {revealed === STEPS.length && transaction.status !== "cancelled" && (
-                  <div className="mt-10 rounded-2xl bg-success/10 px-5 py-4 text-sm font-medium text-success">
-                    {dict.orderStatus.readyNotice}
-                  </div>
-                )}
-
-                {revealed === STEPS.length && (
-                  <button
-                    type="button"
-                    onClick={reset}
-                    className="mt-6 inline-block text-sm font-semibold text-espresso-600 underline-offset-4 transition hover:text-espresso-900 hover:underline"
-                  >
-                    {dict.orderStatus.checkAnother}
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
     </main>
   );
 }

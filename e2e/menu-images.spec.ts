@@ -6,7 +6,7 @@ test.describe("Menu images end-to-end verification", () => {
     await page.goto("/");
 
     // 12 cards rendered
-    const cards = page.locator("article.card");
+    const cards = page.locator('[data-slot="card"][role="article"]');
     await expect(cards).toHaveCount(12);
 
     // Verify each product's card, image src, and ensure image loads properly
@@ -39,7 +39,7 @@ test.describe("Menu images end-to-end verification", () => {
   test("cart displays product image when items are added", async ({ page }) => {
     await page.goto("/");
 
-    const card = page.locator("article.card").filter({ hasText: "Matcha Latte" });
+    const card = page.locator('[data-slot="card"][role="article"]').filter({ hasText: "Matcha Latte" });
     await card.getByRole("button", { name: "Tambah ke Keranjang" }).click();
 
     const cartFab = page.getByLabel("Buka keranjang");
@@ -91,7 +91,7 @@ test.describe("Menu images end-to-end verification", () => {
     await espressoRow.getByRole("button", { name: "Edit" }).click();
 
     await expect(page.getByRole("heading", { name: "Edit Espresso" })).toBeVisible();
-    const modalImg = page.locator('dialog img[alt="Preview"]');
+    const modalImg = page.locator('[role="dialog"] img[alt="Preview"]');
     await expect(modalImg).toBeVisible();
     await expect(modalImg).toHaveAttribute("src", /espresso\.png/i);
 
@@ -103,7 +103,7 @@ test.describe("Menu images end-to-end verification", () => {
     await expect(page.getByRole("heading", { name: "Point of Sale" })).toBeVisible();
 
     // Verify product buttons have images
-    const posButtons = page.locator("button.card.card-hover");
+    const posButtons = page.locator('[data-slot="pos-product"]');
     await expect(posButtons).toHaveCount(12);
     const posImages = posButtons.locator("img");
     await expect(posImages).toHaveCount(12);
@@ -113,7 +113,7 @@ test.describe("Menu images end-to-end verification", () => {
     await americanoBtn.click();
 
     // Verify order item in right panel shows image
-    const orderLineImg = page.locator("ul.space-y-4 img");
+    const orderLineImg = page.locator('[data-slot="pos-order-lines"] img');
     await expect(orderLineImg).toBeVisible();
     await expect(orderLineImg).toHaveAttribute("src", /americano\.png/i);
   });

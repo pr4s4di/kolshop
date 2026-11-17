@@ -12,7 +12,7 @@ test("first visit seeds the menu without visiting the admin", async ({ page }) =
   await page.goto("/");
 
   // Menu renders seeded products (12 static items from lib/products.ts).
-  await expect(page.locator("article.card")).toHaveCount(12);
+  await expect(page.locator('[data-slot="card"][role="article"]')).toHaveCount(12);
   await expect(page.getByText("12 minuman di menu")).toBeVisible();
 
   // Client DB was seeded into localStorage by the storefront.

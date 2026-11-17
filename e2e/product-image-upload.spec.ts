@@ -39,7 +39,7 @@ test.describe("Product Image Upload in Admin Panel", () => {
 
     // Verify compression badge appears and "Remove photo" button is visible
     await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
-    await expect(page.locator('dialog img[alt="Preview"]')).toBeVisible();
+    await expect(page.locator('[role="dialog"] img[alt="Preview"]')).toBeVisible();
 
     // 6. Save product
     await page.getByRole("button", { name: "Create product" }).click();
@@ -53,7 +53,7 @@ test.describe("Product Image Upload in Admin Panel", () => {
 
     // 8. Verify product card on home page / renders with naturalWidth > 0
     await page.goto("/");
-    const card = page.locator("article.card").filter({ hasText: uniqueProductName });
+    const card = page.locator('[data-slot="card"][role="article"]').filter({ hasText: uniqueProductName });
     await expect(card).toBeVisible();
 
     const cardImg = card.locator("img");
@@ -75,7 +75,7 @@ test.describe("Product Image Upload in Admin Panel", () => {
     // Verify product shows up in POS with uploaded image
     await page.goto("/ordal/pos");
     await expect(page.getByRole("heading", { name: "Point of Sale" })).toBeVisible();
-    const posBtn = page.locator("button.card.card-hover").filter({ hasText: uniqueProductName });
+    const posBtn = page.locator('[data-slot="pos-product"]').filter({ hasText: uniqueProductName });
     await expect(posBtn).toBeVisible();
     const posImg = posBtn.locator("img");
     await expect(posImg).toBeVisible();
@@ -103,7 +103,7 @@ test.describe("Product Image Upload in Admin Panel", () => {
 
     // Verify on home page / that fallback cup icon is rendered
     await page.goto("/");
-    const updatedCard = page.locator("article.card").filter({ hasText: uniqueProductName });
+    const updatedCard = page.locator('[data-slot="card"][role="article"]').filter({ hasText: uniqueProductName });
     await expect(updatedCard).toBeVisible();
     await expect(updatedCard.locator("img")).toHaveCount(0);
     // Should display photoSoon indicator
@@ -132,9 +132,9 @@ test.describe("Product Image Upload in Admin Panel", () => {
     });
 
     // 4. Verify validation error is displayed
-    await expect(page.locator("p.field-error")).toContainText("Please select a valid image file.");
+    await expect(page.locator('[data-slot="field-error"]')).toContainText("Please select a valid image file.");
     // Verify preview remains empty / fallback cup
-    await expect(page.locator('dialog img[alt="Preview"]')).toHaveCount(0);
+    await expect(page.locator('[role="dialog"] img[alt="Preview"]')).toHaveCount(0);
   });
 
   test("downsamples large images to max 600x600 with compression badge", async ({ page }) => {
@@ -172,12 +172,12 @@ test.describe("Product Image Upload in Admin Panel", () => {
     });
 
     // Verify compression badge appears with format and size
-    const badge = page.locator('dialog span.rounded-full.bg-caramel-100');
+    const badge = page.locator('[role="dialog"] [data-slot="badge"]').filter({ hasText: /(WebP|JPEG)/ });
     await expect(badge).toBeVisible();
     await expect(badge).toHaveText(/(WebP|JPEG) · \d+ (B|KB|MB)/);
 
     // Verify preview image dimensions are scaled down to <= 600
-    const previewImg = page.locator('dialog img[alt="Preview"]');
+    const previewImg = page.locator('[role="dialog"] img[alt="Preview"]');
     await expect(previewImg).toBeVisible();
 
     await previewImg.evaluate(async (image: HTMLImageElement) => {
@@ -220,7 +220,7 @@ test.describe("Product Image Upload in Admin Panel", () => {
       mimeType: "image/png",
       buffer: TEST_PNG_BUFFER,
     });
-    const badge = page.locator('dialog span.rounded-full.bg-caramel-100');
+    const badge = page.locator('[role="dialog"] [data-slot="badge"]').filter({ hasText: /(WebP|JPEG)/ });
     await expect(badge).toBeVisible();
 
     // 4. Manually type an image URL in the fallback text field
@@ -231,7 +231,7 @@ test.describe("Product Image Upload in Admin Panel", () => {
     await expect(badge).not.toBeVisible();
 
     // Preview should now reflect the manually typed URL
-    const previewImg = page.locator('dialog img[alt="Preview"]');
+    const previewImg = page.locator('[role="dialog"] img[alt="Preview"]');
     await expect(previewImg).toBeVisible();
     await expect(previewImg).toHaveAttribute("src", /espresso\.png/i);
   });
