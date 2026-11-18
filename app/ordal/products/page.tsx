@@ -2,7 +2,26 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { Button, Card, EmptyState, Field, Input, SectionHeading, cn } from "@/components/ui";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SectionHeading } from "@/components/section-heading";
+import { cn } from "@/lib/utils";
 import { BeanIcon, CupIcon, PlusIcon, TrashIcon, XIcon } from "@/components/icons";
 import { EditIcon, Modal, NoAccess, useCurrentUser } from "../_shared";
 import { compressImageFile, formatBytes, isUnoptimizedImage } from "@/lib/image";
@@ -76,7 +95,7 @@ export default function ProductsPage() {
   const refresh = () => bump((n) => n + 1);
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
           kicker="Ordal"
@@ -84,134 +103,138 @@ export default function ProductsPage() {
           description="Manage the menu: drinks, prices, factors, and add-ons."
         />
         <div className="flex gap-2.5">
-          <Button variant="secondary" onClick={() => setCatModal(true)}>
+          <Button variant="outline" onClick={() => setCatModal(true)}>
             Categories
           </Button>
           <Button onClick={() => setModal({ mode: "create" })}>
-            <PlusIcon className="h-4 w-4" />
+            <PlusIcon />
             New product
           </Button>
         </div>
       </div>
 
       {error && (
-        <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
       {products.length === 0 ? (
         <Card>
-          <EmptyState
-            icon={<BeanIcon className="h-9 w-9" />}
-            title="No products yet"
-            body="Add your first product to start building the menu."
-            action={
-              <Button variant="secondary" onClick={() => setModal({ mode: "create" })}>
-                <PlusIcon className="h-4 w-4" />
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BeanIcon />
+              </EmptyMedia>
+              <EmptyTitle>No products yet</EmptyTitle>
+              <EmptyDescription>Add your first product to start building the menu.</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="outline" onClick={() => setModal({ mode: "create" })}>
+                <PlusIcon />
                 New product
               </Button>
-            }
-          />
+            </EmptyContent>
+          </Empty>
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
-          <table className="responsive-table w-full text-sm md:min-w-[760px]">
-            <thead>
-              <tr className="border-b border-border text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                <th className="px-5 py-3.5">Product</th>
-                <th className="px-5 py-3.5">Category</th>
-                <th className="px-5 py-3.5">Price</th>
-                <th className="px-5 py-3.5">Variants</th>
-                <th className="px-5 py-3.5">Add-ons</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {products.map((p) => (
-                <tr key={p.id} className="transition-colors hover:bg-cream-50">
-                  <td data-label="Name" className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
-                        {p.image ? (
-                          <Image src={p.image} alt={p.name} fill sizes="44px" className="object-cover" unoptimized={isUnoptimizedImage(p.image)} />
+        <Card>
+          <CardContent>
+            <Table className="responsive-table md:min-w-[760px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Product</TableHead>
+                  <TableHead>Category</TableHead>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Variants</TableHead>
+                  <TableHead>Add-ons</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {products.map((p) => (
+                  <TableRow key={p.id}>
+                    <TableCell data-label="Name">
+                      <div className="flex items-center gap-3">
+                        <div className="relative grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted text-muted-foreground">
+                          {p.image ? (
+                            <Image
+                              src={p.image}
+                              alt={p.name}
+                              fill
+                              sizes="44px"
+                              className="object-cover"
+                              unoptimized={isUnoptimizedImage(p.image)}
+                            />
+                          ) : (
+                            <CupIcon className="size-5" />
+                          )}
+                        </div>
+                        <span className="font-semibold text-foreground">{p.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell data-label="Category" className="text-muted-foreground">
+                      {categoryById.get(p.categoryId)?.name ?? p.categoryId}
+                    </TableCell>
+                    <TableCell data-label="Price" className="font-medium">
+                      {formatIDR(p.price)}
+                    </TableCell>
+                    <TableCell data-label="Variants">
+                      <div className="flex flex-wrap gap-1.5">
+                        {p.variants.length === 0 ? (
+                          <span className="text-muted-foreground">—</span>
                         ) : (
-                          <CupIcon className="h-5 w-5" />
+                          p.variants.map((v) => (
+                            <Badge key={v.id} variant="secondary">
+                              {v.label}
+                              {v.price > 0 ? ` · ${formatIDR(v.price)}` : ""}
+                            </Badge>
+                          ))
                         )}
                       </div>
-                      <span className="font-semibold text-espresso-900">{p.name}</span>
-                    </div>
-                  </td>
-                  <td data-label="Category" className="px-5 py-4 text-muted-foreground">
-                    {categoryById.get(p.categoryId)?.name ?? p.categoryId}
-                  </td>
-                  <td data-label="Price" className="px-5 py-4 font-medium">{formatIDR(p.price)}</td>
-                  <td data-label="Variants" className="px-5 py-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {p.variants.length === 0 ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        p.variants.map((v) => (
-                          <span
-                            key={v.id}
-                            className="rounded-full bg-cream-100 px-2.5 py-0.5 text-xs font-semibold text-espresso-700"
-                          >
-                            {v.label}
-                            {v.price > 0 ? ` · ${formatIDR(v.price)}` : ""}
-                          </span>
-                        ))
-                      )}
-                    </div>
-                  </td>
-                  <td data-label="Add-ons" className="px-5 py-4">
-                    <div className="flex flex-wrap gap-1.5">
-                      {p.addOns.length === 0 ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        p.addOns.map((a) => (
-                          <span
-                            key={a.id}
-                            className="rounded-full border border-caramel-500/40 bg-caramel-500/10 px-2.5 py-0.5 text-xs font-semibold text-caramel-700"
-                          >
-                            {a.label} · {formatIDR(a.price)}
-                          </span>
-                        ))
-                      )}
-                    </div>
-                  </td>
-                  <td data-label="Status" className="px-5 py-4">
-                    <span
-                      className={
-                        p.active
-                          ? "inline-flex rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success"
-                          : "inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
-                      }
-                    >
-                      {p.active ? "Active" : "Inactive"}
-                    </span>
-                  </td>
-                  <td data-label="Actions" className="px-5 py-4">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="secondary" size="sm" onClick={() => setModal({ mode: "edit", product: p })}>
-                        <EditIcon className="h-4 w-4" />
-                        Edit
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        className="border-destructive/40 text-destructive hover:border-destructive hover:bg-destructive/10"
-                        onClick={() => setConfirmDelete(p)}
+                    </TableCell>
+                    <TableCell data-label="Add-ons">
+                      <div className="flex flex-wrap gap-1.5">
+                        {p.addOns.length === 0 ? (
+                          <span className="text-muted-foreground">—</span>
+                        ) : (
+                          p.addOns.map((a) => (
+                            <Badge key={a.id} variant="outline">
+                              {a.label} · {formatIDR(a.price)}
+                            </Badge>
+                          ))
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell data-label="Status">
+                      <Badge
+                        variant="outline"
+                        className={cn(
+                          "border-transparent",
+                          p.active ? "bg-success/10 text-success" : "bg-muted text-muted-foreground",
+                        )}
                       >
-                        <TrashIcon className="h-4 w-4" />
-                        Delete
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                        {p.active ? "Active" : "Inactive"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell data-label="Actions">
+                      <div className="flex justify-end gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setModal({ mode: "edit", product: p })}>
+                          <EditIcon />
+                          Edit
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={() => setConfirmDelete(p)}>
+                          <TrashIcon />
+                          Delete
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
         </Card>
       )}
 
@@ -360,277 +383,282 @@ function ProductModal({
   return (
     <Modal title={editing ? `Edit ${editing.name}` : "New product"} onClose={onClose}>
       <form
-        className="space-y-5"
+        className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
-        <Field label="Name" htmlFor="product-name">
-          <Input
-            id="product-name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            placeholder="Espresso"
-          />
-        </Field>
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="product-name">Name</FieldLabel>
+            <Input
+              id="product-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder="Espresso"
+            />
+          </Field>
 
-        <Field label="Product Photo" htmlFor="product-image" error={uploadError}>
-          <div className="space-y-3">
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              className={cn(
-                "relative flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed p-4 transition-colors sm:flex-row",
-                isDragging
-                  ? "border-caramel-500 bg-caramel-50/50"
-                  : "border-border bg-cream-50/40 hover:bg-cream-50",
-              )}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                id="product-image-file"
-                data-testid="product-image-file"
-                accept="image/png,image/jpeg,image/webp"
-                className="sr-only"
-                disabled={uploading}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void handleFile(file);
-                  e.target.value = "";
-                }}
-              />
-
-              <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-gradient-to-br from-cream-100 to-espresso-200/50 text-espresso-500">
-                {form.image.trim() ? (
-                  <Image
-                    src={form.image.trim()}
-                    alt="Preview"
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                    unoptimized={isUnoptimizedImage(form.image.trim())}
-                  />
-                ) : (
-                  <CupIcon className="h-6 w-6" />
+          <Field data-invalid={uploadError ? true : undefined}>
+            <FieldLabel htmlFor="product-image">Product Photo</FieldLabel>
+            <div className="flex flex-col gap-3">
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={cn(
+                  "relative flex flex-col items-center gap-4 rounded-2xl border-2 border-dashed p-4 transition-colors sm:flex-row",
+                  isDragging ? "border-primary bg-primary/5" : "border-border bg-muted/40 hover:bg-muted/60",
                 )}
-              </div>
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  id="product-image-file"
+                  data-testid="product-image-file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void handleFile(file);
+                    e.target.value = "";
+                  }}
+                />
 
-              <div className="flex-1 text-center sm:text-left">
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    disabled={uploading}
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    {uploading ? "Compressing..." : "Upload photo"}
-                  </Button>
-
-                  {form.image.trim() && (
-                    <Button
-                      type="button"
-                      variant="soft"
-                      size="sm"
-                      onClick={() => {
-                        setForm({ ...form, image: "" });
-                        setUploadInfo("");
-                        setUploadError("");
-                      }}
-                    >
-                      <TrashIcon className="h-3.5 w-3.5" />
-                      Remove photo
-                    </Button>
-                  )}
-
-                  {uploadInfo && (
-                    <span className="rounded-full bg-caramel-100 px-2.5 py-0.5 text-xs font-semibold text-caramel-800">
-                      {uploadInfo}
-                    </span>
+                <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-muted text-muted-foreground">
+                  {form.image.trim() ? (
+                    <Image
+                      src={form.image.trim()}
+                      alt="Preview"
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                      unoptimized={isUnoptimizedImage(form.image.trim())}
+                    />
+                  ) : (
+                    <CupIcon className="size-6" />
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  Drag & drop PNG, JPEG, or WebP, or click to upload
-                </p>
+
+                <div className="flex-1 text-center sm:text-left">
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={uploading}
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      {uploading ? "Compressing..." : "Upload photo"}
+                    </Button>
+
+                    {form.image.trim() && (
+                      <Button
+                        type="button"
+                        variant="soft"
+                        size="sm"
+                        onClick={() => {
+                          setForm({ ...form, image: "" });
+                          setUploadInfo("");
+                          setUploadError("");
+                        }}
+                      >
+                        <TrashIcon />
+                        Remove photo
+                      </Button>
+                    )}
+
+                    {uploadInfo && <Badge variant="secondary">{uploadInfo}</Badge>}
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Drag & drop PNG, JPEG, or WebP, or click to upload
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="product-image" className="text-xs font-medium text-muted-foreground">
+                  Or enter image URL / static path
+                </Label>
+                <Input
+                  id="product-image"
+                  value={form.image}
+                  onChange={(e) => {
+                    setForm({ ...form, image: e.target.value });
+                    setUploadInfo("");
+                  }}
+                  placeholder="/images/menu/espresso.png or https://..."
+                />
               </div>
             </div>
+            {uploadError ? <FieldError>{uploadError}</FieldError> : null}
+          </Field>
 
-            <div>
-              <label htmlFor="product-image" className="text-xs font-medium text-muted-foreground">
-                Or enter image URL / static path
-              </label>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="product-category">Category</FieldLabel>
+              <NativeSelect
+                id="product-category"
+                className="w-full"
+                value={form.categoryId}
+                onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
+              >
+                <NativeSelectOption value="" disabled>
+                  Select category
+                </NativeSelectOption>
+                {categoryOptions.map((c) => (
+                  <NativeSelectOption key={c.id} value={c.id}>
+                    {c.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="product-price">Price (IDR)</FieldLabel>
               <Input
-                id="product-image"
-                value={form.image}
-                onChange={(e) => {
-                  setForm({ ...form, image: e.target.value });
-                  setUploadInfo("");
-                }}
-                placeholder="/images/menu/espresso.png or https://..."
-                className="mt-1"
+                id="product-price"
+                type="number"
+                min={0}
+                step={500}
+                value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
+                placeholder="25000"
               />
+            </Field>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <FieldTitle>Variants</FieldTitle>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setForm({ ...form, variants: [...form.variants, { label: "", price: "" }] })}
+              >
+                <PlusIcon />
+                Add variant
+              </Button>
+            </div>
+            {form.variants.length === 0 && <p className="text-sm text-muted-foreground">No variants yet.</p>}
+            <div className="flex flex-col gap-2.5">
+              {form.variants.map((row, i) => (
+                <div key={i} className="flex items-center gap-2.5">
+                  <Input
+                    aria-label="Variant label"
+                    value={row.label}
+                    onChange={(e) => {
+                      const next = [...form.variants];
+                      next[i] = { ...row, label: e.target.value };
+                      setForm({ ...form, variants: next });
+                    }}
+                    placeholder="Ice"
+                  />
+                  <Input
+                    aria-label="Variant price"
+                    type="number"
+                    min={0}
+                    step={500}
+                    value={row.price}
+                    onChange={(e) => {
+                      const next = [...form.variants];
+                      next[i] = { ...row, price: e.target.value };
+                      setForm({ ...form, variants: next });
+                    }}
+                    placeholder="0 = free"
+                    className="w-28 shrink-0"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Remove variant row"
+                    onClick={() => setForm({ ...form, variants: form.variants.filter((_, j) => j !== i) })}
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                  >
+                    <XIcon />
+                  </Button>
+                </div>
+              ))}
             </div>
           </div>
-        </Field>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Category" htmlFor="product-category">
-            <select
-              id="product-category"
-              className="select cursor-pointer"
-              value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-            >
-              <option value="" disabled>
-                Select category
-              </option>
-              {categoryOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <FieldTitle>Add-ons</FieldTitle>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setForm({ ...form, addOns: [...form.addOns, { label: "", price: "" }] })}
+              >
+                <PlusIcon />
+                Add row
+              </Button>
+            </div>
+            {form.addOns.length === 0 && <p className="text-sm text-muted-foreground">No add-ons yet.</p>}
+            <div className="flex flex-col gap-2.5">
+              {form.addOns.map((row, i) => (
+                <div key={i} className="flex items-center gap-2.5">
+                  <Input
+                    aria-label="Add-on name"
+                    value={row.label}
+                    onChange={(e) => {
+                      const next = [...form.addOns];
+                      next[i] = { ...row, label: e.target.value };
+                      setForm({ ...form, addOns: next });
+                    }}
+                    placeholder="Extra shot"
+                  />
+                  <Input
+                    aria-label="Add-on price"
+                    type="number"
+                    min={0}
+                    step={500}
+                    value={row.price}
+                    onChange={(e) => {
+                      const next = [...form.addOns];
+                      next[i] = { ...row, price: e.target.value };
+                      setForm({ ...form, addOns: next });
+                    }}
+                    placeholder="5000"
+                    className="w-28 shrink-0"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Remove add-on row"
+                    onClick={() => setForm({ ...form, addOns: form.addOns.filter((_, j) => j !== i) })}
+                    className="shrink-0 text-muted-foreground hover:text-destructive"
+                  >
+                    <XIcon />
+                  </Button>
+                </div>
               ))}
-            </select>
-          </Field>
-          <Field label="Price (IDR)" htmlFor="product-price">
-            <Input
-              id="product-price"
-              type="number"
-              min={0}
-              step={500}
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
-              placeholder="25000"
-            />
-          </Field>
-        </div>
-
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <p className="field-label mb-0">Variants</p>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setForm({ ...form, variants: [...form.variants, { label: "", price: "" }] })}
-            >
-              <PlusIcon className="h-4 w-4" />
-              Add variant
-            </Button>
+            </div>
           </div>
-          {form.variants.length === 0 && <p className="text-sm text-muted-foreground">No variants yet.</p>}
-          <div className="space-y-2.5">
-            {form.variants.map((row, i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <Input
-                  aria-label="Variant label"
-                  value={row.label}
-                  onChange={(e) => {
-                    const next = [...form.variants];
-                    next[i] = { ...row, label: e.target.value };
-                    setForm({ ...form, variants: next });
-                  }}
-                  placeholder="Ice"
-                />
-                <Input
-                  aria-label="Variant price"
-                  type="number"
-                  min={0}
-                  step={500}
-                  value={row.price}
-                  onChange={(e) => {
-                    const next = [...form.variants];
-                    next[i] = { ...row, price: e.target.value };
-                    setForm({ ...form, variants: next });
-                  }}
-                  placeholder="0 = free"
-                  className="w-28"
-                />
-                <button
-                  type="button"
-                  aria-label="Remove variant row"
-                  onClick={() => setForm({ ...form, variants: form.variants.filter((_, j) => j !== i) })}
-                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-espresso-200 text-espresso-700 transition-colors hover:border-destructive/50 hover:text-destructive"
-                >
-                  <XIcon className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
 
-        <div>
-          <div className="mb-2 flex items-center justify-between">
-            <p className="field-label mb-0">Add-ons</p>
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setForm({ ...form, addOns: [...form.addOns, { label: "", price: "" }] })}
-            >
-              <PlusIcon className="h-4 w-4" />
-              Add row
-            </Button>
-          </div>
-          {form.addOns.length === 0 && <p className="text-sm text-muted-foreground">No add-ons yet.</p>}
-          <div className="space-y-2.5">
-            {form.addOns.map((row, i) => (
-              <div key={i} className="flex items-center gap-2.5">
-                <Input
-                  aria-label="Add-on name"
-                  value={row.label}
-                  onChange={(e) => {
-                    const next = [...form.addOns];
-                    next[i] = { ...row, label: e.target.value };
-                    setForm({ ...form, addOns: next });
-                  }}
-                  placeholder="Extra shot"
-                />
-                <Input
-                  aria-label="Add-on price"
-                  type="number"
-                  min={0}
-                  step={500}
-                  value={row.price}
-                  onChange={(e) => {
-                    const next = [...form.addOns];
-                    next[i] = { ...row, price: e.target.value };
-                    setForm({ ...form, addOns: next });
-                  }}
-                  placeholder="5000"
-                  className="w-28"
-                />
-                <button
-                  type="button"
-                  aria-label="Remove add-on row"
-                  onClick={() => setForm({ ...form, addOns: form.addOns.filter((_, j) => j !== i) })}
-                  className="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-espresso-200 text-espresso-700 transition-colors hover:border-destructive/50 hover:text-destructive"
-                >
-                  <XIcon className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
+          {editing && (
+            <Field orientation="horizontal" className="items-center">
+              <Checkbox
+                id="product-active"
+                checked={form.active}
+                onCheckedChange={(checked) => setForm({ ...form, active: checked })}
+              />
+              <FieldLabel htmlFor="product-active" className="cursor-pointer font-semibold">
+                Product is active
+              </FieldLabel>
+            </Field>
+          )}
+        </FieldGroup>
 
-        {editing && (
-          <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-espresso-800">
-            <input
-              type="checkbox"
-              checked={form.active}
-              onChange={(e) => setForm({ ...form, active: e.target.checked })}
-              className="h-4 w-4 accent-espresso-500"
-            />
-            Product is active
-          </label>
-        )}
-
-        {formError && <p className="field-error">{formError}</p>}
+        <FieldError>{formError}</FieldError>
 
         <div className="flex justify-end gap-3 pt-1">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={saving}>
@@ -733,9 +761,9 @@ function CategoriesModal({ onClose }: { onClose: () => void }) {
         </Button>
       </div>
 
-      {error && <p className="field-error mt-3">{error}</p>}
+      <FieldError className="mt-3">{error}</FieldError>
 
-      <ul className="mt-5 space-y-2.5">
+      <ul className="mt-5 flex flex-col gap-2.5">
         {categories.map((c) => (
           <li key={c.id} className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-border bg-background p-3">
             <Input
@@ -746,37 +774,22 @@ function CategoriesModal({ onClose }: { onClose: () => void }) {
               className="min-w-40 flex-1"
             />
             <span className="text-xs font-semibold text-muted-foreground">#{c.sortOrder}</span>
-            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-espresso-800">
-              <input
-                type="checkbox"
-                checked={c.active}
-                onChange={() => toggleActive(c)}
-                className="h-4 w-4 accent-espresso-500"
-              />
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-foreground">
+              <Checkbox checked={c.active} onCheckedChange={() => toggleActive(c)} />
               Active
             </label>
             {pendingDelete === c.id ? (
               <div className="flex items-center gap-1.5">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="border-destructive/40 text-destructive hover:bg-destructive/10"
-                  onClick={() => confirmDelete(c)}
-                >
+                <Button variant="destructive" size="sm" onClick={() => confirmDelete(c)}>
                   Confirm
                 </Button>
-                <Button variant="secondary" size="sm" onClick={() => setPendingDelete(null)}>
+                <Button variant="outline" size="sm" onClick={() => setPendingDelete(null)}>
                   Cancel
                 </Button>
               </div>
             ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                className="border-destructive/40 text-destructive hover:bg-destructive/10"
-                onClick={() => setPendingDelete(c.id)}
-              >
-                <TrashIcon className="h-4 w-4" />
+              <Button variant="destructive" size="sm" onClick={() => setPendingDelete(c.id)}>
+                <TrashIcon />
                 Delete
               </Button>
             )}
@@ -805,16 +818,16 @@ function DeleteProductModal({
   return (
     <Modal title="Delete product" onClose={onClose}>
       <p className="text-sm text-muted-foreground">
-        Are you sure you want to permanently delete <strong className="text-espresso-900">{product.name}</strong>? This
+        Are you sure you want to permanently delete <strong className="text-foreground">{product.name}</strong>? This
         cannot be undone.
       </p>
-      {err && <p className="field-error mt-3">{err}</p>}
+      <FieldError className="mt-3">{err}</FieldError>
       <div className="mt-6 flex justify-end gap-3">
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Cancel
         </Button>
-        <button
-          type="button"
+        <Button
+          variant="destructive"
           disabled={busy}
           onClick={() => {
             setBusy(true);
@@ -828,10 +841,9 @@ function DeleteProductModal({
             }
             onDeleted();
           }}
-          className="btn btn-md cursor-pointer border border-destructive/50 text-destructive hover:bg-destructive/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy ? "Deleting…" : "Delete product"}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

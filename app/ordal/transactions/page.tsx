@@ -1,7 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, EmptyState, Field, SectionHeading } from "@/components/ui";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Separator } from "@/components/ui/separator";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SectionHeading } from "@/components/section-heading";
 import { ReceiptIcon } from "@/components/icons";
 import {
   FULFILLMENT_LABEL,
@@ -49,74 +63,86 @@ export default function TransactionsPage() {
   const detail = txns.find((t) => t.id === detailId) ?? null;
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading kicker="Ordal" title="Transactions" description="Every order, with a full status trail." />
-        <Field label="Filter by status" htmlFor="transactions-filter">
-          <select
+        <Field className="w-full sm:w-48 sm:shrink-0">
+          <FieldLabel htmlFor="transactions-filter">Filter by status</FieldLabel>
+          <NativeSelect
             id="transactions-filter"
-            className="select w-48 cursor-pointer"
             value={filter}
             onChange={(e) => setFilter(e.target.value as "all" | TransactionStatus)}
           >
-            <option value="all">All statuses</option>
+            <NativeSelectOption value="all">All statuses</NativeSelectOption>
             {STATUSES.map((s) => (
-              <option key={s} value={s}>
+              <NativeSelectOption key={s} value={s}>
                 {STATUS_LABEL[s]}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </Field>
       </div>
 
       {error && (
-        <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive">
+          <AlertTitle>{error}</AlertTitle>
+        </Alert>
       )}
 
       {txns.length === 0 ? (
         <Card>
-          <EmptyState
-            icon={<ReceiptIcon className="h-9 w-9" />}
-            title="No transactions"
-            body="Orders created at the POS will appear here."
-          />
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ReceiptIcon />
+              </EmptyMedia>
+              <EmptyTitle>No transactions</EmptyTitle>
+              <EmptyDescription>Orders created at the POS will appear here.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                <th className="px-5 py-3.5">Number</th>
-                <th className="px-5 py-3.5">Date</th>
-                <th className="px-5 py-3.5">Cashier</th>
-                <th className="px-5 py-3.5">Total</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+        <Card>
+          <Table className="responsive-table min-w-[720px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Number</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Cashier</TableHead>
+                <TableHead>Total</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {txns.map((t) => (
-                <tr key={t.id} className="transition-colors hover:bg-cream-50">
-                  <td className="px-5 py-4 font-semibold text-espresso-900">{t.number}</td>
-                  <td className="px-5 py-4 whitespace-nowrap text-muted-foreground">{formatDateTime(t.createdAt)}</td>
-                  <td className="px-5 py-4 text-muted-foreground">{t.cashierName}</td>
-                  <td className="px-5 py-4 font-medium">{formatIDR(t.total)}</td>
-                  <td className="px-5 py-4">
+                <TableRow key={t.id}>
+                  <TableCell data-label="Number" className="font-semibold">
+                    {t.number}
+                  </TableCell>
+                  <TableCell data-label="Date" className="text-muted-foreground">
+                    {formatDateTime(t.createdAt)}
+                  </TableCell>
+                  <TableCell data-label="Cashier" className="whitespace-normal text-muted-foreground">
+                    {t.cashierName}
+                  </TableCell>
+                  <TableCell data-label="Total" className="font-medium">
+                    {formatIDR(t.total)}
+                  </TableCell>
+                  <TableCell data-label="Status">
                     <StatusBadge status={t.status} />
-                  </td>
-                  <td className="px-5 py-4">
+                  </TableCell>
+                  <TableCell data-label="Actions">
                     <div className="flex justify-end">
-                      <Button variant="secondary" size="sm" onClick={() => setDetailId(t.id)}>
+                      <Button variant="outline" size="sm" onClick={() => setDetailId(t.id)}>
                         View
                       </Button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </Card>
       )}
 
@@ -182,14 +208,14 @@ function TransactionDetailModal({
         </span>
       </div>
 
-      <p className="field-label">Items</p>
+      <p className="text-sm font-semibold text-foreground">Items</p>
       <ul className="mb-6 divide-y divide-border rounded-2xl border border-border">
         {txn.items.map((item, i) => (
           <li key={i} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
             <div>
               {item.variantLabel && <p className="text-xs text-muted-foreground">{item.variantLabel}</p>}
               {item.variantPrice !== undefined && item.variantPrice > 0 && (
-                <p className="text-xs text-caramel-600">
+                <p className="text-xs text-primary">
                   Variant +{formatIDR(item.variantPrice)}
                 </p>
               )}
@@ -197,13 +223,13 @@ function TransactionDetailModal({
                 {item.qty} × {formatIDR(item.unitPrice)}
               </p>
               {item.addOns.length > 0 && (
-                <p className="text-xs text-caramel-600">
+                <p className="text-xs text-primary">
                   {item.addOns.map((a) => `${a.label} +${formatIDR(a.price)}`).join(", ")}
                 </p>
               )}
               {item.note && <p className="mt-1 text-xs italic text-muted-foreground">“{item.note}”</p>}
             </div>
-            <p className="font-semibold text-espresso-900">
+            <p className="font-semibold text-foreground">
               {formatIDR(
                 (item.unitPrice + (item.variantPrice ?? 0) + item.addOns.reduce((s, a) => s + a.price, 0)) *
                   item.qty,
@@ -213,7 +239,8 @@ function TransactionDetailModal({
         ))}
       </ul>
 
-      <div className="mb-6 space-y-1.5 border-t border-border pt-4 text-sm">
+      <Separator />
+      <div className="mb-6 flex flex-col gap-1.5 pt-4 text-sm">
         <div className="flex justify-between text-muted-foreground">
           <span>Subtotal</span>
           <span>{formatIDR(txn.subtotal)}</span>
@@ -226,18 +253,18 @@ function TransactionDetailModal({
             <span>{formatIDR(txn.taxAmount)}</span>
           </div>
         )}
-        <div className="flex justify-between font-bold text-espresso-900">
+        <div className="flex justify-between font-bold text-foreground">
           <span>Total</span>
           <span>{formatIDR(txn.total)}</span>
         </div>
       </div>
 
-      <p className="field-label">Status history</p>
-      <ol className="relative mb-6 space-y-4 border-l border-border pl-5">
+      <p className="text-sm font-semibold text-foreground">Status history</p>
+      <ol className="relative mb-6 flex flex-col gap-4 border-l border-border pl-5">
         {history.map((change, i) => (
           <li key={i} className="relative">
-            <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-card bg-espresso-500" />
-            <p className="text-sm font-semibold text-espresso-900">
+            <span className="absolute -left-[27px] top-1 size-3 rounded-full border-2 border-card bg-primary" />
+            <p className="text-sm font-semibold text-foreground">
               {change.from === null ? "Created" : `${STATUS_LABEL[change.from]} → ${STATUS_LABEL[change.to]}`}
             </p>
             <p className="text-xs text-muted-foreground">
@@ -248,16 +275,16 @@ function TransactionDetailModal({
       </ol>
 
       {canUpdate && nextStatuses.length > 0 && (
-        <div>
-          <p className="field-label">Advance status</p>
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-foreground">Advance status</p>
           <div className="flex flex-wrap gap-2">
             {nextStatuses.map((next) => (
-              <Button key={next} variant="secondary" size="sm" disabled={busy} onClick={() => void advance(next)}>
+              <Button key={next} variant="outline" size="sm" disabled={busy} onClick={() => void advance(next)}>
                 {NEXT_LABEL[next] ?? `Set ${STATUS_LABEL[next]}`}
               </Button>
             ))}
           </div>
-          {advanceError && <p className="field-error mt-2">{advanceError}</p>}
+          {advanceError && <FieldError className="mt-2">{advanceError}</FieldError>}
         </div>
       )}
     </Modal>

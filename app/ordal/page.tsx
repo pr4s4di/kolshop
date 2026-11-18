@@ -1,7 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Card, EmptyState, SectionHeading } from "@/components/ui";
+import { SectionHeading } from "@/components/section-heading";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { ClockIcon, ReceiptIcon, StoreIcon } from "@/components/icons";
 import { hasCapability, listLogs, listTransactions } from "@/lib/db";
 import { formatIDR } from "@/lib/format";
@@ -29,14 +32,14 @@ export default function OrdalDashboardPage() {
     : [];
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <SectionHeading kicker="Ordal" title="Dashboard" description="A quick look at today's business." />
 
       {canOrders ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <StatCard icon={<StoreIcon className="h-5 w-5" />} label="Revenue today" value={formatIDR(revenue)} />
-          <StatCard icon={<ReceiptIcon className="h-5 w-5" />} label="Orders today" value={String(ordersToday)} />
-          <StatCard icon={<ClockIcon className="h-5 w-5" />} label="Active orders" value={String(activeOrders)} />
+          <StatCard icon={<StoreIcon className="size-5" />} label="Revenue today" value={formatIDR(revenue)} />
+          <StatCard icon={<ReceiptIcon className="size-5" />} label="Orders today" value={String(ordersToday)} />
+          <StatCard icon={<ClockIcon className="size-5" />} label="Active orders" value={String(activeOrders)} />
         </div>
       ) : (
         <Card>
@@ -45,26 +48,34 @@ export default function OrdalDashboardPage() {
       )}
 
       <div>
-        <h2 className="mb-4 font-display text-xl font-semibold text-espresso-900">Recent activity</h2>
+        <h2 className="mb-4 font-display text-xl font-semibold text-foreground">Recent activity</h2>
         {canLogs ? (
           logs.length === 0 ? (
             <Card>
-              <EmptyState icon={<ClockIcon className="h-9 w-9" />} title="No activity yet" body="Actions across the admin will show up here." />
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <ClockIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>No activity yet</EmptyTitle>
+                  <EmptyDescription>Actions across the admin will show up here.</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             </Card>
           ) : (
-            <Card className="overflow-x-auto">
-              <ul className="divide-y divide-border">
-                {logs.map((log) => (
-                  <li key={log.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3.5 text-sm">
-                    <span className="text-xs text-muted-foreground">{formatDateTime(log.at)}</span>
-                    <span className="font-semibold text-espresso-800">{log.actorName ?? "System"}</span>
-                    <span className="rounded-full bg-cream-100 px-2.5 py-0.5 text-xs font-semibold text-espresso-700">
-                      {ACTION_LABEL[log.action] ?? log.action}
-                    </span>
-                    <span className="ml-auto text-xs text-muted-foreground">{log.detail}</span>
-                  </li>
-                ))}
-              </ul>
+            <Card>
+              <CardContent>
+                <ul className="divide-y divide-border">
+                  {logs.map((log) => (
+                    <li key={log.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3.5 text-sm">
+                      <span className="text-xs text-muted-foreground">{formatDateTime(log.at)}</span>
+                      <span className="font-semibold text-foreground">{log.actorName ?? "System"}</span>
+                      <Badge variant="secondary">{ACTION_LABEL[log.action] ?? log.action}</Badge>
+                      <span className="ml-auto text-xs text-muted-foreground">{log.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
             </Card>
           )
         ) : (
@@ -79,12 +90,14 @@ export default function OrdalDashboardPage() {
 
 function StatCard({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
-    <Card className="p-6">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-muted-foreground">{label}</p>
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-cream-100 text-espresso-700">{icon}</span>
-      </div>
-      <p className="mt-3 font-display text-3xl font-semibold text-espresso-900">{value}</p>
+    <Card>
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+          <span className="grid size-10 place-items-center rounded-full bg-muted text-foreground">{icon}</span>
+        </div>
+        <p className="font-display text-3xl font-semibold text-foreground">{value}</p>
+      </CardContent>
     </Card>
   );
 }

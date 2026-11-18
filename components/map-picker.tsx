@@ -3,6 +3,7 @@
 import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { Card } from "@/components/ui/card";
 import { MapPinIcon } from "@/components/icons";
 import { useLocale, interpolate } from "@/lib/i18n";
 
@@ -35,7 +36,7 @@ export function MapPicker({
 }) {
   const { dict } = useLocale();
   return (
-    <div className="overflow-hidden rounded-2xl border border-espresso-200 shadow-[0_1px_2px_rgb(60_30_10/0.04)]">
+    <Card className="gap-0 overflow-hidden py-0">
       <MapContainer
         center={DEFAULT_CENTER}
         zoom={13}
@@ -49,8 +50,8 @@ export function MapPicker({
         <ClickHandler onPick={onChange} />
         {point && <Marker position={[point.lat, point.lng]} icon={pinIcon} />}
       </MapContainer>
-      <div className="flex items-center gap-2 bg-cream-50 px-4 py-2.5 text-xs font-medium text-espresso-700">
-        <MapPinIcon className="h-4 w-4 shrink-0 text-caramel-600" />
+      <div className="flex items-center gap-2 bg-muted px-4 py-2.5 text-xs font-medium text-muted-foreground">
+        <MapPinIcon className="size-4 shrink-0 text-primary" />
         {point ? (
           <span>
             {interpolate(dict.mapPicker.pointSelected, {
@@ -62,6 +63,6 @@ export function MapPicker({
           <span>{dict.mapPicker.pinPrompt}</span>
         )}
       </div>
-    </div>
+    </Card>
   );
 }

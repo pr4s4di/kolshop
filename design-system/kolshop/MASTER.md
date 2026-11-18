@@ -75,40 +75,53 @@ Shadows are elevation markers, not a default on everything. Most surfaces sit fl
 
 ## Component Specs
 
+UI is built from **shadcn/ui** primitives (`components/ui/`, base-nova preset, Base UI).
+Never restyle a primitive at the call site — customize the component file once, or use a
+built-in variant. Semantic tokens only (`bg-card`, `text-muted-foreground`, `border-border`),
+never raw palette classes or `dark:` overrides.
+
 ### Buttons
 
-Base `.btn`: inline-flex, `cursor-pointer`, center, `gap-2`, `rounded-full`,
-`font-semibold`, `transition-all duration-200`, `select-none`,
-`disabled:cursor-not-allowed disabled:opacity-60`.
+`@/components/ui/button` — base: inline-flex, `rounded-full`, `font-semibold`,
+`gap-2`, `transition-all`, `disabled:opacity-50`.
 
-- `.btn-primary`: `bg-espresso-500 text-white shadow-sm`; hover `bg-espresso-600`; active `scale-[0.98]`.
-- `.btn-secondary`: `border border-espresso-300 bg-white text-espresso-800`; hover `border-espresso-500 bg-cream-50`; active `scale-[0.98]`.
-- `.btn-soft`: `bg-espresso-900 text-cream-50`; hover `bg-espresso-800`; active `scale-[0.98]`.
-- Sizes: `.btn-lg` (min-h-12, px-7), `.btn-md` (min-h-11, px-5), `.btn-sm` (px-4, text-xs). Min tap target 44×44 on touch.
+- `default`: `bg-primary text-primary-foreground` (espresso).
+- `outline`: `border-border bg-background`, hover `bg-muted`.
+- `soft`: `bg-foreground text-background` — the deep-espresso "soft" action.
+- `ghost`: no fill, hover `bg-muted` — icon-only and quiet actions.
+- `destructive`: tinted destructive fill.
+- Sizes: default `h-11 px-5`, `lg` `h-12 px-7`, `sm` `h-9 px-4 text-xs`,
+  `icon` `size-11`. Min tap target 44×44 on touch.
+- Icons inside a button get `data-icon="inline-start|inline-end"`; no size classes.
 
 ### Cards
 
-`.card`: `rounded-3xl border border-border bg-card shadow-[var(--shadow-cozy)]`.
-`.card-hover`: lifts with `hover:-translate-y-1` + `--shadow-cozy-lg`.
-Radius is generous on surfaces, deliberate, and consistent.
+`@/components/ui/card` composes `Card` → `CardHeader` (+`CardTitle`,
+`CardDescription`, `CardAction`) → `CardContent` → `CardFooter`. Panel:
+`rounded-2xl bg-card ring-1 ring-border shadow-cozy`, spacing via `--card-spacing`.
+Never add `p-6`-style padding at the call site.
 
 ### Inputs
 
-`.input`: `w-full rounded-2xl border border-espresso-200 bg-white px-4 py-3 text-sm`
-with a subtle shadow. Focus: `border-espresso-500` + `ring-4 ring-espresso-500/15`.
-Placeholder: `text-espresso-500` (meets WCAG AA 4.5:1 on white). Errors use
-`.input-error` (destructive border/ring). Every field has a visible `<label>` (`.field-label`).
+`@/components/ui/input` / `textarea` / `native-select`: `h-11 rounded-xl
+border-input bg-transparent px-4`, focus `border-ring` + `ring-4 ring-ring/15`.
+Field labels, hints and errors come from `@/components/ui/field`:
+`FieldGroup` wraps the form, `Field` carries `data-invalid`, the control carries
+`aria-invalid`, `FieldError`/`FieldDescription` render the message. Every control
+has an associated `FieldLabel`/`Label` and an `id`.
 
 ### Chips & Badges
 
-- `.chip`: `rounded-full border px-3.5 py-2 text-sm font-medium`, idle/active variants.
-- `.badge`: caramel pill (`bg-caramel-500 text-white`), used for counts only.
+- Filter chips are `ToggleGroup` + `ToggleGroupItem` (single-select, `value` is an array).
+- Counts and statuses are `Badge` (`secondary`, `outline`, `destructive`), not custom spans.
 
 ### Modals
 
-Overlay: `bg-espresso-900/50 backdrop-blur-sm`. Panel: `.card max-w-2xl max-h-[85vh] p-6 sm:p-8`.
-Behavior: closable via close button **and Escape**; focus is trapped inside while open
-and restored to the trigger on close.
+`Dialog` from `@/components/ui/dialog` (Base UI): overlay + centred panel, focus trap,
+Escape and outside-press dismissal, focus restored to the trigger. `DialogTitle` is
+mandatory. The admin `Modal` in `app/ordal/_shared.tsx` keeps its `{title, onClose,
+children}` API on top of `Dialog`.
+
 
 ---
 

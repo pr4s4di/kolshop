@@ -24,7 +24,20 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+        // Point at a system Chromium when the Playwright build is not
+        // downloaded (set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH).
+        launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+          ? {
+              executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+              args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+            }
+          : undefined,
+      },
+    },
     { name: "webkit", use: { ...devices["Desktop Safari"] } },
     // Firefox disabled: Playwright's Firefox Nightly 157 fails to launch on
     // macOS 26+ ("Could not find profile folder", even with an existing

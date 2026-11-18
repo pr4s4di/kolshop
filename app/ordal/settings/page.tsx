@@ -1,7 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Card, Field, Input, SectionHeading, Textarea } from "@/components/ui";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { SectionHeading } from "@/components/section-heading";
 import { NoAccess, useCurrentUser } from "../_shared";
 import { getSettings, hasCapability, updateSettings, initDb, type Settings } from "@/lib/db";
 
@@ -44,7 +57,7 @@ export default function SettingsPage() {
     : "Tax is added on top of the subtotal at the register.";
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
           kicker="Ordal"
@@ -55,114 +68,159 @@ export default function SettingsPage() {
       </div>
 
       {error && (
-        <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive">
+          <AlertTitle>{error}</AlertTitle>
+        </Alert>
       )}
       {success && (
-        <p role="status" className="rounded-2xl border border-success/40 bg-success/10 px-4 py-3 text-sm font-medium text-success">
-          Settings saved.
-        </p>
+        <Alert role="status" className="border-success/40">
+          <AlertTitle className="text-success">Settings saved.</AlertTitle>
+        </Alert>
       )}
 
-      <Card className="space-y-5">
-        <h2 className="font-display text-xl font-semibold text-espresso-900">Business</h2>
-        <Field label="Business name" htmlFor="settings-business-name" error={nameError}>
-          <Input
-            id="settings-business-name"
-            value={form.businessName}
-            invalid={Boolean(nameError)}
-            onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-            placeholder="KolShop"
-          />
-        </Field>
-      </Card>
-
-      <Card className="space-y-5">
-        <h2 className="font-display text-xl font-semibold text-espresso-900">Tax</h2>
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-espresso-800">
-          <input
-            type="checkbox"
-            checked={form.priceIncludesTax}
-            onChange={(e) => setForm({ ...form, priceIncludesTax: e.target.checked })}
-            className="h-4 w-4 accent-espresso-500"
-          />
-          Prices include tax
-        </label>
-        <Field label="Tax rate (%)" htmlFor="settings-tax-rate" hint={taxHint} error={rateError}>
-          <Input
-            id="settings-tax-rate"
-            type="number"
-            min={0}
-            max={100}
-            step={0.5}
-            value={form.taxRatePercent}
-            invalid={Boolean(rateError)}
-            onChange={(e) => setForm({ ...form, taxRatePercent: e.target.valueAsNumber })}
-            placeholder="0"
-          />
-        </Field>
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="font-display text-xl font-semibold text-espresso-900">Fulfillment</h2>
-        <p className="text-sm text-muted-foreground">Choose which ordering methods the POS can accept.</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-border bg-background p-4 text-sm font-semibold text-espresso-800">
-            <input
-              type="checkbox"
-              checked={form.deliveryEnabled}
-              disabled={!form.pickupEnabled}
-              onChange={(e) => setForm({ ...form, deliveryEnabled: e.target.checked })}
-              className="h-4 w-4 accent-espresso-500"
+      <Card>
+        <CardHeader>
+          <CardTitle>Business</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Field data-invalid={nameError ? true : undefined}>
+            <FieldLabel htmlFor="settings-business-name">Business name</FieldLabel>
+            <Input
+              id="settings-business-name"
+              value={form.businessName}
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? "settings-business-name-error" : undefined}
+              onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+              placeholder="KolShop"
             />
-            Delivery
-          </label>
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-2xl border border-border bg-background p-4 text-sm font-semibold text-espresso-800">
-            <input
-              type="checkbox"
-              checked={form.pickupEnabled}
-              disabled={!form.deliveryEnabled}
-              onChange={(e) => setForm({ ...form, pickupEnabled: e.target.checked })}
-              className="h-4 w-4 accent-espresso-500"
-            />
-            Pickup
-          </label>
-        </div>
+            {nameError ? (
+              <FieldError id="settings-business-name-error">{nameError}</FieldError>
+            ) : null}
+          </Field>
+        </CardContent>
       </Card>
 
       <Card>
-        <h2 className="mb-3 font-display text-xl font-semibold text-espresso-900">Receipt footer</h2>
-        <Field label="Footer text" htmlFor="settings-receipt-footer">
-          <Textarea
-            id="settings-receipt-footer"
-            rows={3}
-            value={form.receiptFooter}
-            onChange={(e) => setForm({ ...form, receiptFooter: e.target.value })}
-            placeholder="Thanks for visiting!"
-          />
-        </Field>
+        <CardHeader>
+          <CardTitle>Tax</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <Field orientation="horizontal">
+              <Checkbox
+                id="settings-price-includes-tax"
+                checked={form.priceIncludesTax}
+                onCheckedChange={(checked) => setForm({ ...form, priceIncludesTax: checked })}
+              />
+              <FieldLabel htmlFor="settings-price-includes-tax" className="font-semibold">
+                Prices include tax
+              </FieldLabel>
+            </Field>
+
+            <Field data-invalid={rateError ? true : undefined}>
+              <FieldLabel htmlFor="settings-tax-rate">Tax rate (%)</FieldLabel>
+              <Input
+                id="settings-tax-rate"
+                type="number"
+                min={0}
+                max={100}
+                step={0.5}
+                value={form.taxRatePercent}
+                aria-invalid={rateError ? true : undefined}
+                aria-describedby={rateError ? "settings-tax-rate-error" : "settings-tax-rate-hint"}
+                onChange={(e) => setForm({ ...form, taxRatePercent: e.target.valueAsNumber })}
+                placeholder="0"
+              />
+              {rateError ? (
+                <FieldError id="settings-tax-rate-error">{rateError}</FieldError>
+              ) : (
+                <FieldDescription id="settings-tax-rate-hint">{taxHint}</FieldDescription>
+              )}
+            </Field>
+          </FieldGroup>
+        </CardContent>
       </Card>
 
-      <Card className="space-y-4 border-destructive/30">
-        <h2 className="font-display text-xl font-semibold text-espresso-900">Danger zone</h2>
-        <p className="text-sm text-muted-foreground">
-          Re-seed the database with default categories, products, and the master user.
-          This will not delete existing data — it only fills in missing records.
-        </p>
-        <Button variant="secondary" onClick={async () => {
-          try {
-            await initDb();
-            setSuccess(true);
-            setError("");
-            setTimeout(() => setSuccess(false), 3000);
-          } catch (err) {
-            console.error("[KolShop] Manual re-seed failed:", err);
-            setError("Failed to re-seed database. Check console for details.");
-          }
-        }}>
-          Re-seed database
-        </Button>
+      <Card>
+        <CardHeader>
+          <CardTitle>Fulfillment</CardTitle>
+          <CardDescription>Choose which ordering methods the POS can accept.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field
+              orientation="horizontal"
+              className="cursor-pointer rounded-2xl border border-border p-4"
+            >
+              <Checkbox
+                id="settings-delivery"
+                checked={form.deliveryEnabled}
+                disabled={!form.pickupEnabled}
+                onCheckedChange={(checked) => setForm({ ...form, deliveryEnabled: checked })}
+              />
+              <FieldLabel htmlFor="settings-delivery" className="font-semibold">
+                Delivery
+              </FieldLabel>
+            </Field>
+            <Field
+              orientation="horizontal"
+              className="cursor-pointer rounded-2xl border border-border p-4"
+            >
+              <Checkbox
+                id="settings-pickup"
+                checked={form.pickupEnabled}
+                disabled={!form.deliveryEnabled}
+                onCheckedChange={(checked) => setForm({ ...form, pickupEnabled: checked })}
+              />
+              <FieldLabel htmlFor="settings-pickup" className="font-semibold">
+                Pickup
+              </FieldLabel>
+            </Field>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Receipt footer</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Field>
+            <FieldLabel htmlFor="settings-receipt-footer">Footer text</FieldLabel>
+            <Textarea
+              id="settings-receipt-footer"
+              rows={3}
+              value={form.receiptFooter}
+              onChange={(e) => setForm({ ...form, receiptFooter: e.target.value })}
+              placeholder="Thanks for visiting!"
+            />
+          </Field>
+        </CardContent>
+      </Card>
+
+      <Card className="ring-destructive/30">
+        <CardHeader>
+          <CardTitle>Danger zone</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">
+            Re-seed the database with default categories, products, and the master user.
+            This will not delete existing data — it only fills in missing records.
+          </p>
+          <Button variant="outline" className="mt-4" onClick={async () => {
+            try {
+              await initDb();
+              setSuccess(true);
+              setError("");
+              setTimeout(() => setSuccess(false), 3000);
+            } catch (err) {
+              console.error("[KolShop] Manual re-seed failed:", err);
+              setError("Failed to re-seed database. Check console for details.");
+            }
+          }}>
+            Re-seed database
+          </Button>
+        </CardContent>
       </Card>
     </div>
   );

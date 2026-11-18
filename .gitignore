@@ -45,6 +45,14 @@ yarn-error.log*
 # graphify
 /graphify-out/
 
+# agent skill bundles (installed via `npx skills add`; see skills-lock.json)
+/.agents/
+/.hermes/
+/.claude/skills/
+
+# generated QA artefacts
+/dogfood-output/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

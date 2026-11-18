@@ -1,8 +1,12 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* KolShop design tokens — warm espresso & cream                        */
+/* KolShop design tokens — warm espresso & cream                       */
+/* Brand scales first, then the shadcn semantic layer (:root/.dark)    */
+/* mapped onto utilities in @theme inline.                             */
 /* ------------------------------------------------------------------ */
 @theme {
   --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
@@ -30,136 +34,54 @@
   --color-caramel-600: #8a5222;
   --color-caramel-700: #74431c;
 
-  /* Semantic aliases */
-  --color-background: var(--color-cream-50);
-  --color-foreground: var(--color-espresso-900);
-  --color-card: #ffffff;
-  --color-card-foreground: var(--color-espresso-900);
-  --color-muted: var(--color-cream-200);
-  --color-muted-foreground: #7a5c44;
-  --color-border: #e9dccb;
-  --color-ring: var(--color-espresso-500);
-  --color-primary: var(--color-espresso-500);
-  --color-primary-foreground: #ffffff;
-  --color-secondary: var(--color-cream-100);
-  --color-secondary-foreground: var(--color-espresso-800);
-  --color-accent: var(--color-caramel-500);
-  --color-accent-foreground: #ffffff;
-  --color-destructive: #b3261e;
-  --color-destructive-foreground: #ffffff;
-  --color-success: #2f6b47;
-  --color-success-foreground: #ffffff;
-
   --radius-round: 9999px;
   --shadow-cozy: 0 1px 2px rgb(60 30 10 / 0.05), 0 10px 30px -8px rgb(60 30 10 / 0.14);
   --shadow-cozy-lg: 0 2px 4px rgb(60 30 10 / 0.06), 0 24px 48px -12px rgb(60 30 10 / 0.2);
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    color-scheme: light;
-  }
+/* Semantic tokens — light */
+:root {
+  --radius: 1rem;
 
-  body {
-    background: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-  }
+  --background: #fbf6ef;
+  --foreground: #2a1a12;
+  --card: #ffffff;
+  --card-foreground: #2a1a12;
+  --popover: #ffffff;
+  --popover-foreground: #2a1a12;
+  --primary: #7c4a21;
+  --primary-foreground: #ffffff;
+  --secondary: #f6eee2;
+  --secondary-foreground: #4a2e15;
+  --muted: #ede0cf;
+  --muted-foreground: #7a5c44;
+  --accent: #f6eee2;
+  --accent-foreground: #4a2e15;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --success: #2f6b47;
+  --success-foreground: #ffffff;
+  --border: #e9dccb;
+  --input: #d9c4ae;
+  --ring: #7c4a21;
 
-  /* Warm focus ring everywhere */
-  :focus-visible {
-    outline: 2px solid var(--color-espresso-500);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
+  --chart-1: #7c4a21;
+  --chart-2: #a0612b;
+  --chart-3: #b08d6f;
+  --chart-4: #2f6b47;
+  --chart-5: #c0935f;
 
-  ::selection {
-    background: var(--color-caramel-400);
-    color: var(--color-espresso-900);
-  }
+  --sidebar: #f6eee2;
+  --sidebar-foreground: #2a1a12;
+  --sidebar-primary: #7c4a21;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ede0cf;
+  --sidebar-accent-foreground: #2a1a12;
+  --sidebar-border: #e9dccb;
+  --sidebar-ring: #7c4a21;
 }
 
-@layer components {
-  .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 select-none disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  .btn-primary {
-    @apply bg-espresso-500 text-white shadow-sm hover:bg-espresso-600 active:scale-[0.98];
-  }
-  .btn-secondary {
-    @apply border border-espresso-300 bg-white text-espresso-800 hover:border-espresso-500 hover:bg-cream-50 active:scale-[0.98];
-  }
-  .btn-soft {
-    @apply bg-espresso-900 text-cream-50 hover:bg-espresso-800 active:scale-[0.98];
-  }
-  .btn-lg {
-    @apply min-h-12 px-7 py-3.5 text-sm;
-  }
-  .btn-md {
-    @apply min-h-11 px-5 py-2.5 text-sm;
-  }
-  .btn-sm {
-    @apply px-4 py-2 text-xs;
-  }
-
-  .card {
-    @apply rounded-3xl border border-border bg-card shadow-[var(--shadow-cozy)] p-6;
-  }
-  .card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-cozy-lg)];
-  }
-
-  .field-label {
-    @apply mb-1.5 block text-sm font-semibold text-espresso-900;
-  }
-  .field-hint {
-    @apply mt-1 text-xs text-muted-foreground;
-  }
-  .field-error {
-    @apply mt-1.5 flex items-center gap-1.5 text-xs font-medium text-destructive;
-  }
-  .input {
-    @apply w-full rounded-2xl border border-espresso-200 bg-white px-4 py-3 text-sm text-espresso-900 shadow-[0_1px_2px_rgb(60_30_10/0.04)] transition outline-none placeholder:text-espresso-500 focus:border-espresso-500 focus:ring-4 focus:ring-espresso-500/15;
-  }
-  .input-error {
-    @apply border-destructive/70 focus:border-destructive focus:ring-destructive/15;
-  }
-  .select {
-    @apply w-full rounded-2xl border border-espresso-200 bg-white px-4 py-3 pr-10 text-sm text-espresso-900 shadow-[0_1px_2px_rgb(60_30_10/0.04)] transition outline-none placeholder:text-espresso-500 focus:border-espresso-500 focus:ring-4 focus:ring-espresso-500/15 appearance-none bg-no-repeat;
-    background-position: right 0.75rem center;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c4a21' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  }
-  .select-error {
-    @apply border-destructive/70 focus:border-destructive focus:ring-destructive/15;
-  }
-
-  .chip {
-    @apply inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-200 select-none active:scale-[0.97];
-  }
-  .chip-idle {
-    @apply border-espresso-200 bg-white text-espresso-800 hover:border-espresso-400 hover:bg-cream-50;
-  }
-  .chip-active {
-    @apply border-espresso-900 bg-espresso-900 text-cream-50 shadow-sm;
-  }
-
-  .badge {
-    @apply grid h-5 min-w-5 place-items-center rounded-full bg-caramel-500 px-1 text-xs font-bold text-white;
-  }
-
-  .section-kicker {
-    @apply text-xs font-bold uppercase tracking-[0.18em] text-caramel-600;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Dark mode — flipped scale                                          */
-/* cream → dark browns (backgrounds/surfaces)                         */
-/* espresso → light tans/creams (text)                                */
-/* caramel → brighter golds (accents)                                 */
-/* ------------------------------------------------------------------ */
+/* Semantic tokens — dark (flipped scale, caramel lifted for contrast) */
 .dark {
   color-scheme: dark;
 
@@ -185,101 +107,115 @@
   --color-caramel-600: #eabf87;
   --color-caramel-700: #f5d6a8;
 
-  /* Semantic aliases */
-  --color-background: var(--color-cream-50);
-  --color-foreground: var(--color-espresso-900);
-  --color-card: #221710;
-  --color-card-foreground: var(--color-espresso-900);
-  --color-muted: var(--color-cream-200);
-  --color-muted-foreground: #bca996;
-  --color-border: #382a1c;
-  --color-ring: var(--color-caramel-500);
-  --color-primary: var(--color-espresso-500);
-  --color-primary-foreground: #1e140b;
-  --color-secondary: var(--color-cream-100);
-  --color-secondary-foreground: var(--color-espresso-800);
-  --color-accent: var(--color-caramel-500);
-  --color-accent-foreground: #1e140b;
-  --color-destructive: #e0524a;
-  --color-destructive-foreground: #1e140b;
-  --color-success: #5fae7e;
-  --color-success-foreground: #1e140b;
+  --background: #171007;
+  --foreground: #f7ecdf;
+  --card: #221710;
+  --card-foreground: #f7ecdf;
+  --popover: #221710;
+  --popover-foreground: #f7ecdf;
+  --primary: #d9a15f;
+  --primary-foreground: #1e140b;
+  --secondary: #1e140b;
+  --secondary-foreground: #eedbc8;
+  --muted: #271b10;
+  --muted-foreground: #bca996;
+  --accent: #271b10;
+  --accent-foreground: #eedbc8;
+  --destructive: #e0524a;
+  --destructive-foreground: #1e140b;
+  --success: #5fae7e;
+  --success-foreground: #1e140b;
+  --border: #382a1c;
+  --input: #6f5640;
+  --ring: #d9a15f;
+
+  --chart-1: #d9a15f;
+  --chart-2: #eabf87;
+  --chart-3: #d2b191;
+  --chart-4: #5fae7e;
+  --chart-5: #e3b47f;
+
+  --sidebar: #1e140b;
+  --sidebar-foreground: #f7ecdf;
+  --sidebar-primary: #d9a15f;
+  --sidebar-primary-foreground: #1e140b;
+  --sidebar-accent: #271b10;
+  --sidebar-accent-foreground: #f7ecdf;
+  --sidebar-border: #382a1c;
+  --sidebar-ring: #d9a15f;
 
   --shadow-cozy: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px -8px rgb(0 0 0 / 0.55);
   --shadow-cozy-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -12px rgb(0 0 0 / 0.65);
 }
 
-/* Hardcoded-scale surface/button classes re-styled for dark contrast.
-   `.dark .input:not(.input-error)` keeps the destructive error state intact. */
-.dark .btn-primary {
-  @apply bg-caramel-500 text-primary-foreground shadow-sm hover:bg-caramel-400;
+@theme inline {
+  --font-heading: var(--font-display);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --shadow-cozy: 0 1px 2px rgb(60 30 10 / 0.05), 0 10px 30px -8px rgb(60 30 10 / 0.14);
+  --shadow-cozy-lg: 0 2px 4px rgb(60 30 10 / 0.06), 0 24px 48px -12px rgb(60 30 10 / 0.2);
 }
-.dark .btn-secondary {
-  @apply border-espresso-600 bg-card text-espresso-800 hover:border-espresso-500 hover:bg-cream-100;
-}
-.dark .btn-soft {
-  @apply bg-cream-200 text-espresso-800 hover:bg-cream-300;
-}
-  .dark .input:not(.input-error) {
-    @apply border-espresso-500 bg-cream-100 text-espresso-900 placeholder:text-espresso-500 focus:border-caramel-500 focus:ring-caramel-500/15;
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
-  .dark .select:not(.select-error) {
-    @apply border-espresso-500 bg-cream-100 text-espresso-900 placeholder:text-espresso-500 focus:border-caramel-500 focus:ring-caramel-500/15;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23d9a15f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
   }
-.dark .chip-idle {
-  @apply border-espresso-500 bg-cream-100 text-espresso-700 hover:border-espresso-600 hover:bg-cream-200;
-}
-.dark .chip-active {
-  @apply border-caramel-500 bg-caramel-500 text-accent-foreground shadow-sm;
-}
-.dark .badge {
-  @apply text-accent-foreground;
-}
 
-/* Page-level raw `bg-white` / `text-white` surfaces that would otherwise stay
-   glaring white (or white-on-accent) in dark mode. Converting them to the dark
-   card/accent foreground keeps the whole app readable without per-page edits. */
-.dark .bg-white {
-  background-color: var(--color-card);
-}
-.dark .bg-white\/70 {
-  background-color: rgb(255 255 255 / 0.08);
-}
-.dark .bg-white\/40 {
-  background-color: rgb(255 255 255 / 0.05);
-}
-.dark .text-white {
-  color: var(--color-accent-foreground);
-}
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
 
-/* ------------------------------------------------------------------ */
-/* Native modal dialog (admin). The browser owns focus, the inert page, */
-/* Esc / back-gesture dismissal and, where supported, light dismiss.    */
-/* ------------------------------------------------------------------ */
-dialog.modal-dialog {
-  width: min(calc(100% - 2rem), 48rem);
-  max-width: none;
-  max-height: none;
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  overflow: visible;
-  color: inherit;
-}
-
-/* Stop scroll gestures from chaining to the page behind the modal. */
-dialog.modal-dialog:modal {
-  overscroll-behavior: contain;
-}
-
-dialog.modal-dialog::backdrop {
-  background: rgb(42 26 18 / 0.5);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  overflow: hidden;
-  overscroll-behavior: contain;
+  ::selection {
+    background: var(--color-caramel-400);
+    color: var(--color-espresso-900);
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -302,7 +238,7 @@ dialog.modal-dialog::backdrop {
   }
   table.responsive-table tr {
     padding: 0.5rem 0.25rem;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--border);
   }
   table.responsive-table tr:last-child {
     border-bottom: 0;
@@ -323,7 +259,7 @@ dialog.modal-dialog::backdrop {
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-muted-foreground);
+    color: var(--muted-foreground);
   }
   table.responsive-table td[data-label="Actions"] > div {
     justify-content: flex-end;

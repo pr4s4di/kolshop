@@ -8,7 +8,11 @@ import { isUnoptimizedImage } from "@/lib/image";
 import { useCart } from "@/components/cart-provider";
 import { useLocale } from "@/lib/i18n";
 import { CheckIcon, CupIcon } from "@/components/icons";
-import { cn } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
@@ -26,8 +30,11 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="card card-hover group flex flex-col overflow-hidden">
-      <div className="relative grid aspect-[4/3] place-items-center overflow-hidden bg-gradient-to-br from-cream-100 via-cream-50 to-espresso-200/60">
+    <Card
+      role="article"
+      className="group flex flex-col gap-4 pt-0 transition-shadow duration-300 hover:shadow-cozy-lg"
+    >
+      <div className="relative grid aspect-4/3 place-items-center overflow-hidden bg-linear-to-br from-muted via-background to-border/60">
         {product.image ? (
           <Image
             src={product.image}
@@ -39,64 +46,65 @@ export function ProductCard({ product }: { product: Product }) {
           />
         ) : (
           <>
-            <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/40 blur-md transition-transform duration-500 group-hover:scale-125" />
-            <CupIcon className="h-20 w-20 text-espresso-400/70 transition-transform duration-500 group-hover:scale-110" />
-            <span className="absolute bottom-2.5 right-3 rounded-full bg-white/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-espresso-500">
+            <div className="absolute -top-6 -right-6 size-24 rounded-full bg-card/40 blur-md transition-transform duration-500 group-hover:scale-125" />
+            <CupIcon className="size-20 text-muted-foreground/40 transition-transform duration-500 group-hover:scale-110" />
+            <Badge variant="secondary" className="absolute right-3 bottom-2.5 uppercase tracking-wider">
               {dict.productCard.photoSoon}
-            </span>
+            </Badge>
           </>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <CardContent className="flex flex-1 flex-col gap-4">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-lg font-semibold text-espresso-900">
+          <h3 className="font-display text-lg font-semibold text-foreground">
             {product.name}
           </h3>
-          <p className="whitespace-nowrap font-display text-base font-semibold text-caramel-600">
+          <p className="whitespace-nowrap font-display text-base font-semibold text-primary">
             {formatIDR(product.price)}
           </p>
         </div>
 
         {product.variants.length > 0 && (
-          <div className="flex gap-2">
+          <ToggleGroup
+            value={variantId ? [variantId] : []}
+            onValueChange={(next) => {
+              if (next[0]) setVariantId(next[0]);
+            }}
+            spacing={2}
+            variant="outline"
+            aria-label={product.name}
+            className="flex-wrap"
+          >
             {product.variants.map((v) => (
-              <button
+              <ToggleGroupItem
                 key={v.id}
-                type="button"
-                onClick={() => setVariantId(v.id)}
-                aria-pressed={variantId === v.id}
-                className={cn(
-                  "chip text-xs",
-                  variantId === v.id ? "chip-active" : "chip-idle",
-                )}
+                value={v.id}
+                className="h-8 rounded-full px-3 text-xs aria-pressed:bg-primary aria-pressed:text-primary-foreground"
               >
                 {v.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         )}
 
-        <button
+        <Button
           type="button"
           onClick={handleAdd}
-          className={cn(
-            "btn btn-primary btn-md mt-auto w-full",
-            added && "bg-success hover:bg-success",
-          )}
+          className={cn("mt-auto w-full", added && "bg-success text-success-foreground hover:bg-success/90")}
         >
           {added ? (
             <>
-              <CheckIcon className="h-4 w-4" /> {dict.productCard.added}
+              <CheckIcon data-icon="inline-start" /> {dict.productCard.added}
             </>
           ) : (
             dict.productCard.addToCart
           )}
-        </button>
+        </Button>
         <p className="sr-only" role="status">
           {added ? `${product.name} — ${dict.productCard.added}` : ""}
         </p>
-      </div>
-    </article>
+      </CardContent>
+    </Card>
   );
 }

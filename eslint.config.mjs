@@ -12,8 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Skill bundles under .claude are external content, not app code.
+    // Skill bundles (.claude/.agents/.hermes) are third-party content, not app code.
     ".claude/**",
+    ".agents/**",
+    ".hermes/**",
+    // Generated artefacts.
+    "dogfood-output/**",
+    "graphify-out/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 
 ]);

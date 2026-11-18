@@ -1,7 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Card, EmptyState, Field, Input, SectionHeading } from "@/components/ui";
+import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { SectionHeading } from "@/components/section-heading";
 import { PlusIcon, TrashIcon } from "@/components/icons";
 import { EditIcon, Modal, NoAccess, useCurrentUser } from "../_shared";
 import {
@@ -54,7 +77,7 @@ export default function UsersPage() {
   const isLastActiveMaster = (target: User) => target.role === "master" && target.active && activeMasterCount() <= 1;
 
   return (
-    <div className="space-y-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
           kicker="Ordal"
@@ -62,96 +85,99 @@ export default function UsersPage() {
           description="Team accounts, roles, and capabilities. Masters have every capability."
         />
         <Button onClick={() => setModal({ mode: "create" })}>
-          <PlusIcon className="h-4 w-4" />
+          <PlusIcon />
           New user
         </Button>
       </div>
 
       {error && (
-        <p className="rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive">
+          <AlertTitle>{error}</AlertTitle>
+        </Alert>
       )}
 
       {users.length === 0 ? (
         <Card>
-          <EmptyState
-            icon={<PlusIcon className="h-9 w-9" />}
-            title="No users yet"
-            body="Create the first team account to get started."
-          />
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <PlusIcon />
+              </EmptyMedia>
+              <EmptyTitle>No users yet</EmptyTitle>
+              <EmptyDescription>Create the first team account to get started.</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         </Card>
       ) : (
-        <Card className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead>
-              <tr className="border-b border-border text-left text-xs font-bold uppercase tracking-wide text-muted-foreground">
-                <th className="px-5 py-3.5">Name</th>
-                <th className="px-5 py-3.5">Email</th>
-                <th className="px-5 py-3.5">Role</th>
-                <th className="px-5 py-3.5">Capabilities</th>
-                <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
+        <Card>
+          <Table className="responsive-table min-w-[760px]">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Capabilities</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {users.map((u) => {
                 const self = isSelf(u);
                 const lastMaster = isLastActiveMaster(u);
                 return (
-                  <tr key={u.id} className="transition-colors hover:bg-cream-50">
-                    <td className="px-5 py-4 font-semibold text-espresso-900">{u.name}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{u.email}</td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={
-                          u.role === "master"
-                            ? "inline-flex rounded-full bg-espresso-900 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-cream-50"
-                            : "inline-flex rounded-full border border-caramel-500/40 bg-caramel-500/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-caramel-700"
-                        }
-                      >
-                        {u.role === "master" ? "Master" : "Staff"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
+                  <TableRow key={u.id}>
+                    <TableCell data-label="Name" className="whitespace-normal font-semibold">
+                      {u.name}
+                    </TableCell>
+                    <TableCell data-label="Email" className="whitespace-normal text-muted-foreground">
+                      {u.email}
+                    </TableCell>
+                    <TableCell data-label="Role">
+                      {u.role === "master" ? (
+                        <Badge className="uppercase tracking-wide">Master</Badge>
+                      ) : (
+                        <Badge variant="outline" className="uppercase tracking-wide">
+                          Staff
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell data-label="Capabilities">
                       <div className="flex max-w-md flex-wrap gap-1.5">
                         {u.role === "master" ? (
-                          <span className="rounded-full bg-cream-100 px-2.5 py-0.5 text-xs font-semibold text-espresso-700">
-                            All capabilities
-                          </span>
+                          <Badge variant="secondary">All capabilities</Badge>
                         ) : u.capabilities.length === 0 ? (
                           <span className="text-muted-foreground">None</span>
                         ) : (
                           u.capabilities.map((cap) => (
-                            <span
-                              key={cap}
-                              className="rounded-full bg-cream-100 px-2.5 py-0.5 text-xs font-semibold text-espresso-700"
-                            >
+                            <Badge key={cap} variant="secondary">
                               {cap}
-                            </span>
+                            </Badge>
                           ))
                         )}
                       </div>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span
-                        className={
-                          u.active
-                            ? "inline-flex rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success"
-                            : "inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground"
-                        }
-                      >
-                        {u.active ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
+                    </TableCell>
+                    <TableCell data-label="Status">
+                      {u.active ? (
+                        <Badge variant="outline" className="border-success/40 text-success">
+                          Active
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="text-muted-foreground">
+                          Inactive
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell data-label="Actions">
                       <div className="flex justify-end gap-2">
-                        <Button variant="secondary" size="sm" onClick={() => setModal({ mode: "edit", user: u })}>
-                          <EditIcon className="h-4 w-4" />
+                        <Button variant="outline" size="sm" onClick={() => setModal({ mode: "edit", user: u })}>
+                          <EditIcon />
                           Edit
                         </Button>
-                        <button
+                        <Button
                           type="button"
+                          variant="destructive"
+                          size="sm"
                           disabled={self || lastMaster}
                           title={
                             self
@@ -161,18 +187,17 @@ export default function UsersPage() {
                                 : undefined
                           }
                           onClick={() => setConfirmDelete(u)}
-                          className="btn btn-md cursor-pointer border border-destructive/40 text-destructive hover:bg-destructive/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          <TrashIcon className="h-4 w-4" />
+                          <TrashIcon />
                           Delete
-                        </button>
+                        </Button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </Card>
       )}
 
@@ -290,98 +315,111 @@ function UserModal({
   return (
     <Modal title={editing ? `Edit ${editing.name}` : "New user"} onClose={onClose}>
       <form
-        className="space-y-5"
+        className="flex flex-col gap-5"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();
         }}
       >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Name" htmlFor="user-name">
-            <Input id="user-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </Field>
-          <Field label="Email" htmlFor="user-email">
-            <Input
-              id="user-email"
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              autoComplete="off"
-            />
-          </Field>
-        </div>
-
-        <Field
-          label={editing ? "Reset password (optional)" : "Password"}
-          htmlFor="user-password"
-          hint={editing ? "Leave blank to keep the current password." : "At least 8 characters."}
-        >
-          <Input
-            id="user-password"
-            type="password"
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            autoComplete="new-password"
-          />
-        </Field>
-
-        <Field label="Role" htmlFor="user-role">
-          <select
-            id="user-role"
-            className="select cursor-pointer"
-            value={form.role}
-            onChange={(e) => setForm({ ...form, role: e.target.value as "master" | "staff" })}
-          >
-            <option value="staff">Staff</option>
-            <option value="master">Master</option>
-          </select>
-        </Field>
-
-        {form.role === "staff" ? (
-          <div>
-            <p className="field-label">Capabilities</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {CAPABILITIES.map((cap) => (
-                <label
-                  key={cap.id}
-                  className="flex cursor-pointer items-start gap-2.5 rounded-2xl border border-border bg-background px-3.5 py-2.5 transition-colors hover:border-espresso-300"
-                >
-                  <input
-                    type="checkbox"
-                    checked={form.capabilities.includes(cap.id)}
-                    onChange={(e) => toggleCapability(cap.id, e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-espresso-500"
-                  />
-                  <span className="flex flex-col">
-                    <span className="text-sm font-semibold text-espresso-800">{cap.label}</span>
-                    {cap.description && <span className="text-xs text-muted-foreground">{cap.description}</span>}
-                  </span>
-                </label>
-              ))}
-            </div>
+        <FieldGroup>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="user-name">Name</FieldLabel>
+              <Input id="user-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="user-email">Email</FieldLabel>
+              <Input
+                id="user-email"
+                type="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                autoComplete="off"
+              />
+            </Field>
           </div>
-        ) : (
-          <p className="rounded-2xl bg-cream-100 px-4 py-3 text-xs text-muted-foreground">
-            Masters implicitly have every capability, so none need to be assigned.
-          </p>
-        )}
 
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-espresso-800">
-          <input
-            type="checkbox"
-            checked={form.active}
-            disabled={lastMasterLock}
-            title={lastMasterLock ? "Cannot deactivate the last master" : undefined}
-            onChange={(e) => setForm({ ...form, active: e.target.checked })}
-            className="h-4 w-4 accent-espresso-500 disabled:cursor-not-allowed disabled:opacity-50"
-          />
-          Account is active
-        </label>
+          <Field>
+            <FieldLabel htmlFor="user-password">
+              {editing ? "Reset password (optional)" : "Password"}
+            </FieldLabel>
+            <Input
+              id="user-password"
+              type="password"
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              autoComplete="new-password"
+              aria-describedby="user-password-hint"
+            />
+            <FieldDescription id="user-password-hint">
+              {editing ? "Leave blank to keep the current password." : "At least 8 characters."}
+            </FieldDescription>
+          </Field>
 
-        {formError && <p className="field-error">{formError}</p>}
+          <Field>
+            <FieldLabel htmlFor="user-role">Role</FieldLabel>
+            <NativeSelect
+              id="user-role"
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value as "master" | "staff" })}
+            >
+              <NativeSelectOption value="staff">Staff</NativeSelectOption>
+              <NativeSelectOption value="master">Master</NativeSelectOption>
+            </NativeSelect>
+          </Field>
+
+          {form.role === "staff" ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-semibold text-foreground">Capabilities</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {CAPABILITIES.map((cap) => (
+                  <Field
+                    key={cap.id}
+                    orientation="horizontal"
+                    className="cursor-pointer items-start gap-2.5 rounded-2xl border border-border px-3.5 py-2.5 transition-colors hover:border-primary/40"
+                  >
+                    <Checkbox
+                      id={`capability-${cap.id}`}
+                      checked={form.capabilities.includes(cap.id)}
+                      onCheckedChange={(checked) => toggleCapability(cap.id, checked)}
+                      className="mt-0.5"
+                    />
+                    <FieldContent>
+                      <FieldLabel htmlFor={`capability-${cap.id}`} className="text-sm font-semibold">
+                        {cap.label}
+                      </FieldLabel>
+                      {cap.description ? (
+                        <FieldDescription className="text-xs">{cap.description}</FieldDescription>
+                      ) : null}
+                    </FieldContent>
+                  </Field>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="rounded-2xl bg-muted px-4 py-3 text-xs text-muted-foreground">
+              Masters implicitly have every capability, so none need to be assigned.
+            </p>
+          )}
+
+          <Field orientation="horizontal">
+            <Checkbox
+              id="user-active"
+              checked={form.active}
+              disabled={lastMasterLock}
+              title={lastMasterLock ? "Cannot deactivate the last master" : undefined}
+              onCheckedChange={(checked) => setForm({ ...form, active: checked })}
+            />
+            <FieldLabel htmlFor="user-active" className="font-semibold">
+              Account is active
+            </FieldLabel>
+          </Field>
+        </FieldGroup>
+
+        {formError && <FieldError>{formError}</FieldError>}
 
         <div className="flex justify-end gap-3 pt-1">
-          <Button type="button" variant="secondary" onClick={onClose}>
+          <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={saving}>
@@ -410,16 +448,17 @@ function DeleteUserModal({
   return (
     <Modal title="Delete user" onClose={onClose}>
       <p className="text-sm text-muted-foreground">
-        Are you sure you want to permanently delete <strong className="text-espresso-900">{target.name}</strong> (
+        Are you sure you want to permanently delete <strong className="text-foreground">{target.name}</strong> (
         {target.email})? This cannot be undone.
       </p>
-      {err && <p className="field-error mt-3">{err}</p>}
+      {err && <FieldError className="mt-3">{err}</FieldError>}
       <div className="mt-6 flex justify-end gap-3">
-        <Button variant="secondary" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           Cancel
         </Button>
-        <button
+        <Button
           type="button"
+          variant="destructive"
           disabled={busy}
           onClick={() => {
             setBusy(true);
@@ -433,10 +472,9 @@ function DeleteUserModal({
             }
             onDeleted();
           }}
-          className="btn btn-md cursor-pointer border border-destructive/50 text-destructive hover:bg-destructive/10 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {busy ? "Deleting…" : "Delete user"}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

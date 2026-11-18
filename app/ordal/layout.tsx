@@ -6,7 +6,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { initDb, logout, hasCapability, type CapabilityId } from "@/lib/db";
-import { Button, cn } from "@/components/ui";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { BeanIcon, CupIcon, ReceiptIcon, StoreIcon } from "@/components/icons";
 import {
   CogIcon,
@@ -23,14 +25,14 @@ import {
 type NavItem = { href: string; label: string; icon: ReactNode; cap?: CapabilityId };
 
 const NAV: NavItem[] = [
-  { href: "/ordal", label: "Dashboard", icon: <StoreIcon className="h-5 w-5" /> },
-  { href: "/ordal/orders", label: "Active Orders", icon: <ListIcon className="h-5 w-5" />, cap: "orders.view" },
-  { href: "/ordal/pos", label: "POS", icon: <CupIcon className="h-5 w-5" />, cap: "pos.create" },
-  { href: "/ordal/products", label: "Products", icon: <BeanIcon className="h-5 w-5" />, cap: "products.manage" },
-  { href: "/ordal/users", label: "Users", icon: <UsersIcon className="h-5 w-5" />, cap: "users.manage" },
-  { href: "/ordal/transactions", label: "Transactions", icon: <ReceiptIcon className="h-5 w-5" />, cap: "orders.view" },
-  { href: "/ordal/logs", label: "Logs", icon: <ListIcon className="h-5 w-5" />, cap: "logs.view" },
-  { href: "/ordal/settings", label: "Settings", icon: <CogIcon className="h-5 w-5" />, cap: "settings.manage" },
+  { href: "/ordal", label: "Dashboard", icon: <StoreIcon className="size-5" /> },
+  { href: "/ordal/orders", label: "Active Orders", icon: <ListIcon className="size-5" />, cap: "orders.view" },
+  { href: "/ordal/pos", label: "POS", icon: <CupIcon className="size-5" />, cap: "pos.create" },
+  { href: "/ordal/products", label: "Products", icon: <BeanIcon className="size-5" />, cap: "products.manage" },
+  { href: "/ordal/users", label: "Users", icon: <UsersIcon className="size-5" />, cap: "users.manage" },
+  { href: "/ordal/transactions", label: "Transactions", icon: <ReceiptIcon className="size-5" />, cap: "orders.view" },
+  { href: "/ordal/logs", label: "Logs", icon: <ListIcon className="size-5" />, cap: "logs.view" },
+  { href: "/ordal/settings", label: "Settings", icon: <CogIcon className="size-5" />, cap: "settings.manage" },
 ];
 
 export default function OrdalLayout({ children }: { children: ReactNode }) {
@@ -83,14 +85,14 @@ export default function OrdalLayout({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 z-30 border-b border-border bg-card lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0 lg:flex-col">
         <div className="flex items-center justify-between px-4 pt-4 pb-3 lg:px-6 lg:pt-6">
           <Link href="/ordal" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-espresso-900 text-cream-50 shadow-sm">
-              <CupIcon className="h-5 w-5" />
+            <span className="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
+              <CupIcon className="size-5" />
             </span>
-            <span className="font-display text-xl font-semibold tracking-tight text-espresso-900">KolShop</span>
+            <span className="font-display text-xl font-semibold tracking-tight text-foreground">KolShop</span>
           </Link>
-          <span className="rounded-full bg-caramel-500/15 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-caramel-700 lg:hidden">
+          <Badge variant="secondary" className="font-bold tracking-wide uppercase lg:hidden">
             Ordal
-          </span>
+          </Badge>
         </div>
         <nav aria-label="Admin navigation" className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:gap-1.5 lg:px-3 lg:pb-6">
           {visibleNav.map((item) => (
@@ -101,8 +103,8 @@ export default function OrdalLayout({ children }: { children: ReactNode }) {
               className={cn(
                 "flex shrink-0 items-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors lg:rounded-2xl",
                 isActive(item.href)
-                  ? "bg-espresso-900 text-cream-50 shadow-sm"
-                  : "text-espresso-700 hover:bg-cream-100",
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {item.icon}
@@ -117,30 +119,26 @@ export default function OrdalLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-3">
             {user ? (
               <>
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-espresso-500 text-sm font-bold text-white">
+                <span className="grid size-9 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                   {user.name.charAt(0).toUpperCase()}
                 </span>
                 <div className="leading-tight">
-                  <p className="text-sm font-bold text-espresso-900">{user.name}</p>
+                  <p className="text-sm font-bold text-foreground">{user.name}</p>
                   <p className="text-xs text-muted-foreground">{user.email}</p>
                 </div>
               </>
             ) : (
               <p className="text-sm text-muted-foreground">Signed out</p>
             )}
-            <span
-              className={cn(
-                "rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide",
-                user?.role === "master"
-                  ? "border-espresso-900/30 bg-espresso-900 text-cream-50"
-                  : "border-caramel-500/40 bg-caramel-500/10 text-caramel-700",
-              )}
+            <Badge
+              variant={user?.role === "master" ? "default" : "secondary"}
+              className="font-bold tracking-wide uppercase"
             >
               {user ? (user.role === "master" ? "Master" : "Staff") : "—"}
-            </span>
+            </Badge>
           </div>
-          <Button variant="secondary" size="sm" onClick={handleLogout}>
-            <LogOutIcon className="h-4 w-4" />
+          <Button variant="outline" size="sm" onClick={handleLogout}>
+            <LogOutIcon />
             Log out
           </Button>
         </header>
